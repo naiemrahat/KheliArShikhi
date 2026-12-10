@@ -610,6 +610,17 @@ async function drawGuide() {
   bx.fillStyle = "#ece6f5"; bx.fillText(txt, r.width / 2, r.height * .54);
   bx.setLineDash([10, 12]); bx.lineWidth = 3; bx.strokeStyle = "#b9a9d6"; bx.strokeText(txt, r.width / 2, r.height * .54); bx.setLineDash([]);
   ix.clearRect(0, 0, r.width, r.height); inkLen = 0;
+  // masks to check the child really wrote THIS letter: glyph shape, and a wider "allowed" zone around it
+  const W = ink.width, H = ink.height, sc = W / r.width, mk = (extra) => {
+    const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+    x.setTransform(sc, 0, 0, sc, 0, 0); x.font = bx.font; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = x.strokeStyle = "#000";
+    x.fillText(txt, r.width / 2, r.height * .54);
+    if (extra) { x.lineWidth = extra; x.lineJoin = "round"; x.strokeText(txt, r.width / 2, r.height * .54); }
+    return x.getImageData(0, 0, W, H).data;
+  };
+  const glyph = mk(0), zone = mk(r.width / 16), pts = [], step = Math.max(4, Math.round(W / 70));
+  for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) if (glyph[(y * W + x) * 4 + 3] > 128) pts.push([x, y]);
+  letterMask = {pts, zone, W, H, rad: Math.round(W / 38)};
 }
 function openTrace() {
   show("trace"); tabs($("traceTabs"), () => { cur = 0; openTrace(); });
@@ -632,8 +643,23 @@ ink.addEventListener("pointermove", e => {
 ["pointerup","pointercancel","pointerleave"].forEach(ev => ink.addEventListener(ev, () => drawing = false));
 $("tclear").onclick = () => { blip(); ix.clearRect(0, 0, ink.width, ink.height); inkLen = 0; };
 $("tsay").onclick = () => say([list()[cur].a]);
+let letterMask = null;
+function letterOk() {
+  if (!letterMask || inkLen < 60) return false;
+  const {pts, zone, W, H, rad} = letterMask, img = ix.getImageData(0, 0, W, H).data;
+  const inked = (x, y) => x >= 0 && y >= 0 && x < W && y < H && img[(y * W + x) * 4 + 3] > 0;
+  let hit = 0;
+  for (const [x, y] of pts) {
+    let ok = false;
+    for (let dy = -rad; dy <= rad && !ok; dy += rad / 2) for (let dx = -rad; dx <= rad && !ok; dx += rad / 2) if (inked(Math.round(x + dx), Math.round(y + dy))) ok = true;
+    if (ok) hit++;
+  }
+  let inkN = 0, out = 0;
+  for (let i = 3; i < img.length; i += 16) if (img[i] > 0) { inkN++; if (!zone[i]) out++; }
+  return pts.length > 0 && hit / pts.length >= .75 && out / inkN < .2;
+}
 $("tdone").onclick = async () => {
-  if (inkLen < 60) { boing(); say([P("trace_hint")]); return; }
+  if (!letterOk()) { boing(); const p = $("pad"); p.style.animation = "shake .45s"; setTimeout(() => p.style.animation = "", 500); say([P("no" + (1 + rnd(3))), P("trace_hint")]); return; }
   addStar(); claps(); chime(); confetti(); cheer("🌟");
   const ok = await say([P("trace_ok")]);
   if (ok && screen === "trace" && cur < list().length - 1) { cur++; openTrace(); }
