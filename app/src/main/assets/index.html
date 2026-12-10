@@ -34,7 +34,12 @@ button:focus-visible{outline:4px solid var(--en);outline-offset:3px}
   main:has(#s-trace:not(.hide)),main:has(#s-draw:not(.hide)){max-width:none;padding:4px 14px 8px}
   #s-trace:not(.hide),#s-draw:not(.hide){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;align-items:start;align-content:start}
   #s-trace>*,#s-draw>*{grid-column:2}
-  #s-trace .pad,#s-draw .dpad{grid-column:1;grid-row:1/span 8;width:calc(100svh - 80px);min-width:0;margin:0}
+  /* big drawing area: full screen height on the left; options on the right scroll up and down */
+  #s-trace .pad,#s-draw .dpad{grid-column:1;grid-row:1/span 9;width:calc(100svh - 16px);min-width:0;margin:0;position:sticky;top:8px}
+  body:has(#s-trace:not(.hide)) .top,body:has(#s-draw:not(.hide)) .top{position:fixed;top:0;right:0;left:auto;width:calc(100vw - 100svh - 22px);padding:6px 8px;background:var(--sky);backdrop-filter:none;z-index:6;gap:8px}
+  body:has(#s-trace:not(.hide)) .ttl,body:has(#s-draw:not(.hide)) .ttl{font-size:17px;text-align:left}
+  main:has(#s-trace:not(.hide)),main:has(#s-draw:not(.hide)){padding:8px 10px 16px 8px}
+  #s-trace::before,#s-draw::before{content:"";grid-column:2;height:54px;order:-10}
   #s-trace .tools,#s-draw .tools{justify-content:flex-start;flex-wrap:wrap;margin-top:8px}
   #s-draw .pal{grid-template-rows:repeat(3,38px)}
   #s-draw .dname{text-align:left}
