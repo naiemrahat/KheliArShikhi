@@ -1,6 +1,13 @@
 package com.naiem.kheli;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.pm.PackageManager;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import android.webkit.PermissionRequest;
+import android.webkit.WebChromeClient;
+import java.util.Locale;
 import android.content.pm.ActivityInfo;
 import android.webkit.JavascriptInterface;
 import android.os.Bundle;
@@ -18,6 +25,9 @@ import androidx.webkit.WebViewAssetLoader;
 public class MainActivity extends Activity {
 
     private WebView web;
+    private TextToSpeech tts;
+    private boolean ttsReady = false;
+    private PermissionRequest pendingMic;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,8 +52,47 @@ public class MainActivity extends Activity {
             }
         });
         web.setBackgroundColor(0xFFFFF3C4);
+
+        // Microphone for recording the child's name (asked only when the parent taps "record")
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(final PermissionRequest request) {
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                            request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                        } else {
+                            pendingMic = request;
+                            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 7);
+                        }
+                    }
+                });
+            }
+        });
+
+        // Phone voice reads the child's name when no recording was made
+        tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
+            @Override public void onInit(int status) {
+                if (status != TextToSpeech.SUCCESS) return;
+                int r = tts.setLanguage(new Locale("bn", "BD"));
+                if (r < 0) r = tts.setLanguage(new Locale("bn", "IN"));
+                tts.setSpeechRate(0.9f); tts.setPitch(1.15f);
+                ttsReady = r >= 0;
+                tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                    @Override public void onStart(String id) { }
+                    @Override public void onDone(String id) { ttsFinished(); }
+                    @Override public void onError(String id) { ttsFinished(); }
+                });
+            }
+        });
         // Writing and drawing screens ask for landscape (more room); everything else stays portrait
         web.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void speak(final String text) {
+                if (!ttsReady) { ttsFinished(); return; }
+                tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "name");
+            }
+
             @JavascriptInterface
             public void setLandscape(final boolean on) {
                 runOnUiThread(new Runnable() {
@@ -85,6 +134,26 @@ public class MainActivity extends Activity {
             }
         });
     }
+
+    private void ttsFinished() {
+        runOnUiThread(new Runnable() {
+            @Override public void run() { web.evaluateJavascript("window.__ttsDone && window.__ttsDone()", null); }
+        });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+        super.onRequestPermissionsResult(code, perms, results);
+        if (code == 7 && pendingMic != null) {
+            if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED)
+                pendingMic.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+            else pendingMic.deny();
+            pendingMic = null;
+        }
+    }
+
+    @Override
+    protected void onDestroy() { if (tts != null) tts.shutdown(); super.onDestroy(); }
 
     @Override
     protected void onPause() { super.onPause(); web.onPause(); }

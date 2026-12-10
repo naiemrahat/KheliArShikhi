@@ -75,6 +75,25 @@ main{max-width:760px;margin:0 auto;padding:8px 14px 40px}
 .play{width:150px;height:150px;border-radius:50%;background:#fff;color:var(--hot);font-size:70px;box-shadow:0 10px 0 rgba(0,0,0,.15);animation:pulse 1.6s infinite}
 @keyframes pulse{50%{transform:scale(1.08)}}
 .floaty{font-size:40px;letter-spacing:10px}
+.start.hide{display:none!important}
+.kids{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;max-width:560px;padding:0 12px}
+.kid{position:relative;width:132px;padding:12px 6px 10px;border-radius:28px;background:#fff;color:var(--ink);box-shadow:0 8px 0 rgba(0,0,0,.15);font-weight:800;font-size:22px;line-height:1.2}
+.kid:active{transform:translateY(5px);box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.kid i{display:block;font-style:normal;font-size:60px;line-height:1.1}
+.kid .ed{position:absolute;top:-8px;right:-8px;width:38px;height:38px;border-radius:50%;background:#fff;font-size:18px;box-shadow:0 3px 0 rgba(0,0,0,.15);display:grid;place-items:center}
+.addkid{padding:10px 18px;border-radius:22px;background:rgba(255,255,255,.25);color:#fff;font-weight:800;font-size:18px;border:2px dashed rgba(255,255,255,.8)}
+.start.has .play{width:96px;height:96px;font-size:44px}
+.hello{position:fixed;left:50%;top:38%;z-index:31;transform:translate(-50%,-50%);background:#fff;border-radius:30px;padding:16px 28px;font-size:40px;font-weight:800;color:var(--hot);box-shadow:0 10px 0 rgba(0,0,0,.15);animation:cheer 2.6s forwards;pointer-events:none;white-space:nowrap}
+.avs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.avs button{width:54px;height:54px;border-radius:16px;background:#f3eefc;font-size:32px;border:3px solid transparent}
+.avs button.on{border-color:var(--hot);background:#fff0f3}
+.kname{width:100%;font:inherit;font-size:24px;font-weight:700;padding:10px 14px;border-radius:16px;border:3px solid #e6e0f0;margin:6px 0 12px}
+.kname:focus{outline:none;border-color:var(--hot)}
+.recrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.recrow button{padding:10px 16px;border-radius:16px;background:#f3eefc;font-weight:800;font-size:18px}
+.recrow button.rec{background:#ef4444;color:#fff}
+.krow{display:flex;gap:10px;margin-top:14px}.krow .btn{flex:1;margin:0}
+.btn.del{background:#fff;color:#ef4444;border:2px solid #fecaca;box-shadow:none}
 .start .by{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;font-size:17px;font-weight:600;line-height:1.35;opacity:.95}
 .start .by b{font-size:20px}.start .by span{font-size:14px;opacity:.85}
 .credit{text-align:center;font-size:14px;font-weight:600;opacity:.6;margin-top:22px}
@@ -82,8 +101,10 @@ main{max-width:760px;margin:0 auto;padding:8px 14px 40px}
 <section class="start" id="start">
   <div class="floaty">অ A ا</div>
   <h1>খেলি আর শিখি</h1>
+  <div class="kids" id="kids"></div>
   <button class="play" id="go" aria-label="শুরু করো">▶</button>
-  <p>টিপ দিয়ে শুরু করো</p>
+  <p id="gohint">টিপ দিয়ে শুরু করো</p>
+  <button class="addkid" id="addkid">➕ বাচ্চার নাম যোগ করো</button>
   <p class="by">তৈরি করেছেন <b>নাঈম</b><br><span>Created by Naiem</span></p>
 </section>
 
@@ -308,8 +329,19 @@ main{max-width:760px;margin:0 auto;padding:8px 14px 40px}
 .vrow button{width:52px;height:52px;border-radius:50%;background:#f3eefc;font-size:24px;flex:none}
 .hint{font-size:15px;background:#fff6d6;border-radius:14px;padding:10px 12px;margin-top:12px}
 </style>
+<p style="text-align:center;margin-top:18px"><button class="setbtn" id="switchkid" style="display:inline-block;margin:0">👧👦 বাচ্চা বদলাও</button></p>
 <p class="credit" id="credit">তৈরি করেছেন নাঈম · Created by Naiem</p>
 <button class="setbtn hide" id="setbtn" hidden>⚙️ বাবা-মায়ের সেটিং · কণ্ঠ</button>
+<div class="sheet hide" id="ksheet"><div>
+  <h3 id="ktitle">বাচ্চার নাম</h3>
+  <input class="kname" id="kname" maxlength="16" placeholder="যেমন: নাইমা" autocomplete="off">
+  <b>একটা ছবি বাছো</b>
+  <div class="avs" id="avs"></div>
+  <b>নামটা কে বলবে?</b>
+  <div class="recrow"><button id="krec">🎤 নাম রেকর্ড করো</button><button id="kplay">🔊 শুনি</button><span id="kstat" style="font-size:15px;opacity:.75"></span></div>
+  <p style="font-size:14px;opacity:.7;margin:4px 0 0">রেকর্ড না করলে ফোনের কণ্ঠ লেখা নামটা পড়বে।</p>
+  <div class="krow"><button class="btn del hide" id="kdel">🗑️ মুছি</button><button class="btn alt" id="kcancel">বাদ দাও</button><button class="btn" id="ksave">✅ ঠিক আছে</button></div>
+</div></div>
 <div class="sheet hide" id="sheet"><div>
   <h3>কোন কণ্ঠে কথা বলবে?</h3>
   <div class="vopt" id="vopt">
@@ -334,9 +366,11 @@ const rnd = n => Math.floor(Math.random() * n);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 /* ---------- saved progress ---------- */
-let S = {stars: 0, got: {}, lvl: 3, voice: "phone", lmode: "letters"};
-try { Object.assign(S, JSON.parse(localStorage.getItem("kidabc.v1") || "{}")); } catch (e) {}
-const save = () => { try { localStorage.setItem("kidabc.v1", JSON.stringify(S)); } catch (e) {} };
+const SDEF = () => ({stars: 0, got: {}, lvl: 3, voice: "phone", lmode: "letters"});
+let S = SDEF(), SKEY = "kidabc.v1";
+const loadS = () => { S = SDEF(); try { Object.assign(S, JSON.parse(localStorage.getItem(SKEY) || "{}")); } catch (e) {} };
+loadS();
+const save = () => { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} };
 function addStar(id) {
   S.stars++; if (id) S.got[id] = (S.got[id] || 0) + 1; save();
   const el = $("stars"); el.textContent = "⭐ " + bnNum(S.stars);
@@ -392,10 +426,11 @@ function stop() { token++; live.forEach(s => { try { s.stop(); } catch (e) {} })
 async function say(keys, gap = 0.25) {
   stop(); const my = token;
   keys = keys.filter(Boolean);
-  keys.forEach(k => { if (!usePhone(TX[k][0])) load(k); });
+  keys.forEach(k => { if (k !== NAME && !usePhone(TX[k][0])) load(k); });
   if (SS) await new Promise(r => setTimeout(r, 60));
   for (const k of keys) {
     if (my !== token) return false;
+    if (k === NAME) { await sayName(my); if (my !== token) return false; await new Promise(r => setTimeout(r, 120)); continue; }
     const [l, text] = TX[k];
     if (usePhone(l)) await speak(text, l, my);
     else {
@@ -477,9 +512,10 @@ function show(s) {
   ["home","modes","learn","letter","quiz","trace","draw"].forEach(x => $("s-" + x).classList.toggle("hide", x !== s));
   
   document.documentElement.style.setProperty("--c", LCOL[lang]);
-  const t = {home: "খেলি আর শিখি", modes: titles[lang], learn: titles[lang] + " · শিখি", letter: titles[lang] + " · শিখি", quiz: "🎯 পরীক্ষা খেলা", trace: "✏️ লিখি", draw: "🎨 আঁকি"};
+  const t = {home: KID ? KID.av + " " + KID.name : "খেলি আর শিখি", modes: titles[lang], learn: titles[lang] + " · শিখি", letter: titles[lang] + " · শিখি", quiz: "🎯 পরীক্ষা খেলা", trace: "✏️ লিখি", draw: "🎨 আঁকি"};
   $("ttl").textContent = t[s]; $("back").style.visibility = s === "home" ? "hidden" : "visible";
   $("credit").classList.toggle("hide", s !== "home");
+  $("switchkid").parentElement.classList.toggle("hide", s !== "home");
   const land = s === "trace" || s === "draw";
   try { if (window.Android && window.Android.setLandscape) window.Android.setLandscape(land); } catch (e) {}
   window.scrollTo(0, 0);
@@ -490,12 +526,112 @@ $("back").onclick = () => {
   if (screen === "home") return; show("modes");
 };
 window.appBack = () => {
-  if ($("start")) return false;
+  if (!$("start").classList.contains("hide")) { if (!$("ksheet").classList.contains("hide")) { $("ksheet").classList.add("hide"); return true; } return false; }
   if (!$("sheet").classList.contains("hide")) { $("sheet").classList.add("hide"); return true; }
   if (screen === "home") return false;
   $("back").onclick(); return true;
 };
-$("go").onclick = () => { AC.resume(); $("start").remove(); show("home"); say([P("welcome"), P("pick_lang")]); };
+
+/* ---------- children: each child has a name, a picture, their own stars, and hears their name ---------- */
+const NAME = "__NAME__";
+let KID = null, reloadFills = () => {};
+const AVS = ["🐰","🐻","🦁","🐼","🐯","🦊","🐸","🐥","🐱","🐶","🦄","🐵"];
+let kids = []; try { kids = JSON.parse(localStorage.getItem("kidabc.kids") || "[]"); } catch (e) {}
+const saveKids = () => { try { localStorage.setItem("kidabc.kids", JSON.stringify(kids)); return true; } catch (e) { return false; } };
+const b64ToBuf = b => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; };
+function playBuf(buf, my) {
+  return new Promise(res => {
+    AC.decodeAudioData(buf.slice(0), b => {
+      if (my !== token) return res();
+      const s = AC.createBufferSource(); s.buffer = b; s.connect(AC.destination); s.onended = res; live.push(s); s.start();
+    }, () => res());
+  });
+}
+function ttsName(text, my) {
+  return new Promise(res => {
+    const done = () => { clearTimeout(tm); window.__ttsDone = null; res(); }, tm = setTimeout(done, 1500 + text.length * 250);
+    try {
+      if (window.Android && window.Android.speak) { window.__ttsDone = done; window.Android.speak(text); return; }
+      if (window.speechSynthesis) {
+        const v = speechSynthesis.getVoices().find(v => /^bn/i.test(v.lang));
+        const u = new SpeechSynthesisUtterance(text); u.lang = v ? v.lang : "bn-BD"; if (v) u.voice = v; u.rate = .9; u.pitch = 1.15;
+        u.onend = u.onerror = done; speechSynthesis.speak(u); return;
+      }
+    } catch (e) {}
+    done();
+  });
+}
+async function sayName(my) {
+  if (!KID) return;
+  if (KID.voice) return playBuf(b64ToBuf(KID.voice), my);
+  return ttsName(KID.name, my);
+}
+function hello(text) { const e = document.createElement("div"); e.className = "hello"; e.textContent = text; document.body.appendChild(e); setTimeout(() => e.remove(), 2700); }
+function renderKids() {
+  const st = $("start"); st.classList.toggle("has", kids.length > 0);
+  $("kids").innerHTML = kids.map((k, i) => `<button class="kid" data-i="${i}"><i>${k.av}</i>${esc(k.name)}<span class="ed" data-e="${i}" aria-label="বদলাও">✏️</span></button>`).join("");
+  $("kids").querySelectorAll(".kid").forEach(b => b.onclick = e => {
+    const ed = e.target.closest(".ed"); if (ed) { e.stopPropagation(); editKid(+ed.dataset.e); return; }
+    startAs(kids[+b.dataset.i]);
+  });
+  $("gohint").textContent = kids.length ? "অথবা ▶ টিপে এমনি খেলো" : "টিপ দিয়ে শুরু করো";
+  $("addkid").textContent = kids.length ? "➕ আরেকজন" : "➕ বাচ্চার নাম যোগ করো";
+}
+function startAs(kid) {
+  AC.resume(); KID = kid;
+  SKEY = kid ? "kidabc.v1." + kid.id : "kidabc.v1"; loadS(); reloadFills();
+  $("stars").textContent = "⭐ " + bnNum(S.stars);
+  $("start").classList.add("hide"); show("home");
+  if (kid) { hello("হাই " + kid.name + "! 👋"); confetti(30); say([NAME, P("welcome"), P("pick_lang")]); }
+  else say([P("welcome"), P("pick_lang")]);
+}
+function openStart() { stop(); renderKids(); $("start").classList.remove("hide"); }
+/* add / edit a child */
+let kEdit = -1, kAv = AVS[0], kVoice = null, rec = null;
+function editKid(i) {
+  kEdit = i; const k = i >= 0 ? kids[i] : null;
+  $("ktitle").textContent = k ? "বদলাও" : "বাচ্চার নাম"; $("kname").value = k ? k.name : "";
+  kAv = k ? k.av : AVS[kids.length % AVS.length]; kVoice = k ? k.voice || null : null;
+  $("avs").innerHTML = AVS.map(a => `<button data-a="${a}" class="${a === kAv ? "on" : ""}">${a}</button>`).join("");
+  $("avs").querySelectorAll("button").forEach(b => b.onclick = () => { kAv = b.dataset.a; $("avs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); });
+  $("kdel").classList.toggle("hide", !k); $("kstat").textContent = kVoice ? "✅ রেকর্ড করা আছে" : "";
+  $("krec").classList.toggle("hide", !(navigator.mediaDevices && window.MediaRecorder));
+  $("ksheet").classList.remove("hide");
+}
+$("addkid").onclick = () => { AC.resume(); editKid(-1); };
+$("kcancel").onclick = () => { if (rec) rec.stop(); $("ksheet").classList.add("hide"); };
+$("kdel").onclick = () => {
+  const k = kids[kEdit]; if (!k) return;
+  try { localStorage.removeItem("kidabc.v1." + k.id); localStorage.removeItem("kidabc.fills." + k.id); } catch (e) {}
+  kids.splice(kEdit, 1); saveKids(); $("ksheet").classList.add("hide"); renderKids();
+};
+$("ksave").onclick = () => {
+  const name = $("kname").value.trim();
+  if (!name) { $("kname").focus(); boing(); return; }
+  const k = kEdit >= 0 ? kids[kEdit] : {id: Date.now().toString(36)};
+  k.name = name; k.av = kAv; k.voice = kVoice;
+  if (kEdit < 0) kids.push(k);
+  if (!saveKids()) { k.voice = null; saveKids(); }
+  $("ksheet").classList.add("hide"); renderKids(); chime();
+};
+$("kplay").onclick = () => { AC.resume(); stop(); const my = token; if (kVoice) playBuf(b64ToBuf(kVoice), my); else ttsName($("kname").value.trim() || "নাম", my); };
+$("krec").onclick = async () => {
+  if (rec) { rec.stop(); return; }
+  let stream; try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); } catch (e) { $("kstat").textContent = "মাইক্রোফোন চালু হয়নি"; return; }
+  const chunks = []; rec = new MediaRecorder(stream);
+  rec.ondataavailable = e => chunks.push(e.data);
+  rec.onstop = async () => {
+    stream.getTracks().forEach(t => t.stop()); rec = null; $("krec").classList.remove("rec"); $("krec").textContent = "🎤 আবার রেকর্ড করো";
+    const buf = await new Blob(chunks).arrayBuffer(), u = new Uint8Array(buf); let s = "";
+    for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192));
+    kVoice = btoa(s); $("kstat").textContent = "✅ রেকর্ড হয়েছে"; stop(); playBuf(buf, token);
+  };
+  rec.start(); $("krec").classList.add("rec"); $("krec").textContent = "⏹️ থামাও"; $("kstat").textContent = "নামটা বলুন…";
+  setTimeout(() => { if (rec && rec.state === "recording") rec.stop(); }, 3000);
+};
+renderKids();
+$("switchkid").onclick = () => { blip(); openStart(); };
+$("go").onclick = () => startAs(null);
 document.querySelectorAll(".lang[data-lang]").forEach(b => b.onclick = () => {
   lang = b.dataset.lang; sec = "vowels"; cur = 0; pack(lang); blip(); say([P("lang_" + lang)]); show("modes");
 });
@@ -597,7 +733,7 @@ async function answer(b) {
     Q.busy = true; b.classList.add("ok");
     const first = Q.tries === 0; Q.res.push(first); if (first) { Q.score++; addStar(lid(Q.cur)); }
     claps(); chime(); confetti(); cheer(["👏","🎉","🌟","🥳"][rnd(4)]);
-    await say([P("ok" + (1 + rnd(5))), ...Q.after], .35);
+    await say([KID && rnd(3) === 0 ? NAME : null, P("ok" + (1 + rnd(5))), ...Q.after], .35);
     await new Promise(r => setTimeout(r, 400));
     if (screen !== "quiz") return;
     Q.i++; nextQ();
@@ -609,7 +745,7 @@ function endQuiz() {
   $("qbox").classList.add("hide"); $("qend").classList.remove("hide");
   $("qscore").textContent = `${bnNum(QN)}টার মধ্যে ${bnNum(Q.score)}টা প্রথমবারেই ঠিক!`;
   $("qrow").textContent = "⭐".repeat(Math.max(1, Q.score));
-  claps(24); chime(); confetti(70); say([P("done")]);
+  claps(24); chime(); confetti(70); say([KID ? NAME : null, P("done")]);
 }
 $("again").onclick = () => { blip(); startQuiz(); };
 $("qhome").onclick = () => { blip(); stop(); show("home"); };
@@ -700,8 +836,10 @@ const DR = [{"id": "apple", "bn": "আপেল", "e": "🍎", "k": ["bn_38abba3
 const NS = "http://www.w3.org/2000/svg";
 const PAL = ["#ef4444","#b91c1c","#fb7185","#f472b6","#e11d48","#f97316","#fb923c","#fdba74","#facc15","#fde047","#fef3c7","#a3e635","#4ade80","#22c55e","#15803d","#2dd4bf","#38bdf8","#93c5fd","#3b82f6","#1e3a8a","#a78bfa","#7c3aed","#d6a06b","#92400e","#78716c","#cbd5e1","#1e293b","#ffffff"];
 let dmode = "trace", di = 0, dcolor = PAL[0], dWon = false, fills = {};
-try { fills = JSON.parse(localStorage.getItem("kidabc.fills") || "{}"); } catch (e) {}
-const saveFills = () => { try { localStorage.setItem("kidabc.fills", JSON.stringify(fills)); } catch (e) {} };
+const FKEY = () => KID ? "kidabc.fills." + KID.id : "kidabc.fills";
+reloadFills = () => { fills = {}; try { fills = JSON.parse(localStorage.getItem(FKEY()) || "{}"); } catch (e) {} };
+reloadFills();
+const saveFills = () => { try { localStorage.setItem(FKEY(), JSON.stringify(fills)); } catch (e) {} };
 const pathsOf = (it, fn) => it.r.map(([d, c], i) => fn(d, c, i)).join("");
 const colored = (it, cls = "") => `<svg viewBox="0 0 200 200" class="${cls}"><g style="transform-origin:100px 100px" class="${cls === "reveal" ? "alive" : ""}">${pathsOf(it, (d, c) => `<path d="${d}" fill="${c}" stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round"/>`)}</g></svg>`;
 function openDraw() {
