@@ -1,6 +1,8 @@
 package com.naiem.kheli;
 
 import android.app.Activity;
+import android.content.pm.ActivityInfo;
+import android.webkit.JavascriptInterface;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
@@ -40,6 +42,18 @@ public class MainActivity extends Activity {
             }
         });
         web.setBackgroundColor(0xFFFFF3C4);
+        // Writing and drawing screens ask for landscape (more room); everything else stays portrait
+        web.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void setLandscape(final boolean on) {
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        setRequestedOrientation(on ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                                                   : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+                    }
+                });
+            }
+        }, "Android");
         setContentView(web);
         hideBars();
         web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
