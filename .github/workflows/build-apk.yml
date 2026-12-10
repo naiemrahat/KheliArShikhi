@@ -1,0 +1,29 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: chmod +x gradlew && ./gradlew assembleDebug --stacktrace
+      - run: cp app/build/outputs/apk/debug/app-debug.apk KheliArShikhi.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KheliArShikhi-apk
+          path: KheliArShikhi.apk
+      # Phone-friendly download link that never changes:
+      # https://github.com/<owner>/<repo>/releases/latest/download/KheliArShikhi.apk
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk -y --cleanup-tag || true
+          gh release create apk KheliArShikhi.apk --title "খেলি আর শিখি (version 1.${{ github.run_number }})" --notes "Download KheliArShikhi.apk and install it on your Android phone. A newer APK installs over the old one and keeps the stars." --latest

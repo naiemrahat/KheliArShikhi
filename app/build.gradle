@@ -1,0 +1,38 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Every GitHub build gets a higher version number, so a new APK installs as an update.
+def runNo = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
+
+android {
+    namespace 'com.naiem.kheli'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.naiem.kheli"
+        minSdk 23
+        targetSdk 34
+        versionCode runNo
+        versionName "1." + runNo
+    }
+
+    // Fixed key: every new APK installs over the old one and keeps the child's stars.
+    signingConfigs {
+        debug {
+            storeFile file('kheli.keystore')
+            storePassword 'android'
+            keyAlias 'kheli'
+            keyPassword 'android'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}

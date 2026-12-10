@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>খেলি আর শিখি</title>
+<meta name="claude:search" content="A playful alphabet app for small children with Bangla, English and Arabic letters. Children tap a letter to hear its name and see picture words, then play a quiz with spoken questions, claps and stars, or trace letters with a finger. Big colourful buttons, emoji pictures and voice for every item, like a talking picture book.">
+<style>@font-face{font-family:"Baloo Da 2";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/baloo-da-2-bengali-500-normal.woff2) format("woff2");unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+1CD0,U+1CD2,U+1CD5-1CD6,U+1CD8,U+1CE1,U+1CEA,U+1CED,U+1CF2,U+1CF5-1CF7,U+200C-200D,U+20B9,U+25CC,U+A8F1}
+@font-face{font-family:"Baloo Da 2";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/baloo-da-2-bengali-700-normal.woff2) format("woff2");unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Baloo Da 2";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/baloo-da-2-bengali-800-normal.woff2) format("woff2");unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Baloo Da 2";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/baloo-da-2-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Baloo Da 2";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/baloo-da-2-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Baloo Da 2";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/baloo-da-2-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Baloo 2";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/baloo-2-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Baloo 2";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/baloo-2-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Baloo Bhaijaan 2";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/baloo-bhaijaan-2-arabic-600-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Baloo Bhaijaan 2";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/baloo-bhaijaan-2-arabic-800-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC}</style>
+<style>
+/* VOICE: warm, loud, toy-like — a talking picture book for a 2-to-5-year-old.
+   IDEA: a bright toy board of big candy-coloured letter blocks.
+   PICTURE: the giant letter or picture card fills the screen; everything is a fat button.
+   COLOUR and TYPE: sunny sky #ffe9a8 ground, each language its own colour; Baloo family (Bangla, Latin, Arabic).
+   LAYOUT: one column for the phone; header with back + stars, content centred, big bottom nav. */
+:root{color-scheme:light;--sky:#fff3c4;--ink:#2b2140;--bn:#12a150;--en:#2f6bff;--ar:#8a3ffc;--hot:#ff4d6d;--sun:#ffb703;--card:#fff;
+--f:"Baloo Da 2","Baloo 2","Baloo Bhaijaan 2",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(circle at 20% 0%,#fff 0,var(--sky) 45%,#ffd98a 100%) fixed;color:var(--ink);font:18px/1.4 var(--f);overflow-x:clip}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;padding:0}
+button:focus-visible{outline:4px solid var(--en);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(255,243,196,.85);backdrop-filter:blur(8px)}
+.round{width:54px;height:54px;border-radius:50%;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.12);font-size:28px;display:grid;place-items:center;flex:none}
+.round:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.12)}
+.ttl{flex:1;font-weight:800;font-size:24px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stars{flex:none;background:#fff;border-radius:30px;padding:6px 14px;font-weight:800;font-size:22px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.stars.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.35) rotate(-6deg)}}
+main{max-width:760px;margin:0 auto;padding:8px 14px 40px}
+.hide{display:none!important}
+</style>
+<header class="top" id="top">
+  <button class="round" id="back" aria-label="পেছনে">⬅️</button>
+  <div class="ttl" id="ttl">খেলি আর শিখি</div>
+  <div class="stars" id="stars">⭐ ০</div>
+</header>
+
+<style>
+.start{position:fixed;inset:0;z-index:20;display:grid;place-items:center;align-content:center;gap:18px;background:linear-gradient(160deg,#ffcf5c,#ff8fab 55%,#a78bfa);text-align:center;color:#fff}
+.start h1{margin:0;font-size:clamp(40px,11vw,64px);line-height:1;text-shadow:0 4px 0 rgba(0,0,0,.15)}
+.start p{margin:0;font-size:20px;font-weight:700}
+.play{width:150px;height:150px;border-radius:50%;background:#fff;color:var(--hot);font-size:70px;box-shadow:0 10px 0 rgba(0,0,0,.15);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.floaty{font-size:40px;letter-spacing:10px}
+</style>
+<section class="start" id="start">
+  <div class="floaty">অ A ا</div>
+  <h1>খেলি আর শিখি</h1>
+  <button class="play" id="go" aria-label="শুরু করো">▶</button>
+  <p>টিপ দিয়ে শুরু করো</p>
+</section>
+
+<style>
+.langs{display:grid;gap:16px;margin-top:10px}
+.lang{display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:28px;color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.18);text-align:start}
+.lang:active{transform:translateY(6px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.lang b{font-size:60px;line-height:1;width:96px;text-align:center;flex:none;white-space:nowrap}
+.lang span{font-size:34px;font-weight:800;line-height:1.1}
+.lang small{display:block;font-size:17px;font-weight:600;opacity:.9}
+.l-bn{background:var(--bn)}.l-en{background:var(--en)}.l-ar{background:var(--ar)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:10px}
+.mode{border-radius:28px;padding:22px 12px;background:#fff;box-shadow:0 8px 0 rgba(0,0,0,.14);text-align:center}
+.mode:active{transform:translateY(6px);box-shadow:0 2px 0 rgba(0,0,0,.14)}
+.mode i{display:block;font-style:normal;font-size:72px;line-height:1.1}
+.mode span{font-size:30px;font-weight:800}
+.mode small{display:block;font-size:16px;opacity:.7}
+.tabs{display:flex;gap:10px;justify-content:center;margin:6px 0 14px;flex-wrap:wrap}
+.tab{padding:8px 20px;border-radius:30px;background:#fff;font-weight:800;font-size:20px;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.tab.on{background:var(--c,var(--bn));color:#fff}
+</style>
+<main>
+<section id="s-home">
+  <div class="langs">
+    <button class="lang l-bn" data-lang="bn"><b>অ</b><span>বাংলা<small>স্বরবর্ণ আর ব্যঞ্জনবর্ণ</small></span></button>
+    <button class="lang l-en" data-lang="en"><b>Aa</b><span>English<small>ইংরেজি A থেকে Z</small></span></button>
+    <button class="lang l-ar" data-lang="ar"><b style="font-family:'Baloo Bhaijaan 2'">ا ب</b><span>العربية<small>আরবি হরফ আলিফ থেকে ইয়া</small></span></button>
+    <button class="lang l-draw" id="drawbtn" style="background:#f97316"><b>🎨</b><span>আঁকি<small>দাগে আঁকি · রং করি · ডট মেলাই</small></span></button>
+  </div>
+</section>
+
+<section id="s-modes" class="hide">
+  <div class="modes">
+    <button class="mode" data-mode="learn"><i>📖</i><span>শিখি</span><small>টিপ দিলেই কথা বলে</small></button>
+    <button class="mode" data-mode="quiz"><i>🎯</i><span>পরীক্ষা খেলা</span><small>ঠিক বললে হাততালি</small></button>
+    <button class="mode" data-mode="trace"><i>✏️</i><span>লিখি</span><small>আঙুল দিয়ে আঁকো</small></button>
+  </div>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:12px}
+.grid.rtl{direction:rtl}
+.tile{position:relative;aspect-ratio:1;border-radius:22px;color:#fff;font-weight:800;font-size:44px;line-height:1;display:grid;place-items:center;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.tile:active{transform:translateY(5px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.tile .st{position:absolute;top:-6px;right:-4px;font-size:20px}
+.ar-f{font-family:"Baloo Bhaijaan 2",var(--f)}
+.en-f{font-family:"Baloo 2",var(--f)}
+</style>
+<section id="s-learn" class="hide">
+  <style>
+  .lm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}
+  .lm button{padding:12px 8px;border-radius:22px;background:#fff;font-weight:800;font-size:20px;line-height:1.2;box-shadow:0 5px 0 rgba(0,0,0,.12);border:3px solid transparent}
+  .lm button i{display:block;font-style:normal;font-size:34px}
+  .lm button small{display:block;font-size:14px;font-weight:600;opacity:.7}
+  .lm button.on{border-color:var(--c,var(--bn));background:#fff8e0}
+  .grid.only{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+  .grid.only .tile{font-size:58px}
+  .tile.pop{animation:pop .6s}
+  </style>
+  <div class="lm" id="lm">
+    <button data-m="letters"><i>🔤</i>শুধু অক্ষর<small>টিপ দিলে নাম বলে</small></button>
+    <button data-m="words"><i>📖</i>অক্ষর দিয়ে শব্দ<small>ছবি আর শব্দ শিখি</small></button>
+  </div>
+  <div class="tabs" id="learnTabs"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<style>
+.big{display:grid;place-items:center;margin:4px auto 10px}
+.glyph{width:min(62vw,280px);aspect-ratio:1;border-radius:46px;color:#fff;font-weight:800;font-size:min(42vw,190px);line-height:1;display:grid;place-items:center;box-shadow:0 12px 0 rgba(0,0,0,.18);position:relative}
+.glyph.pop{animation:pop .6s}
+@keyframes pop{30%{transform:scale(1.15) rotate(-5deg)}60%{transform:scale(.95) rotate(3deg)}}
+.glyph .spk{position:absolute;bottom:-14px;right:-10px;width:60px;height:60px;border-radius:50%;background:#fff;font-size:30px;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.lname{font-size:22px;font-weight:700;margin-top:18px;text-align:center}
+.words{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:10px}
+.word{background:#fff;border-radius:26px;padding:12px 10px 14px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.word:active{transform:translateY(5px);box-shadow:0 1px 0 rgba(0,0,0,.12)}
+.word .e{font-size:82px;line-height:1.15;display:block}
+.word.pop .e{animation:wig .7s}
+@keyframes wig{25%{transform:rotate(-12deg) scale(1.15)}50%{transform:rotate(10deg) scale(1.15)}75%{transform:rotate(-5deg)}}
+.word .t{font-size:30px;font-weight:800;display:block;line-height:1.15}
+.word .m{font-size:17px;opacity:.75;display:block}
+.word .mean{opacity:1;font-size:19px;margin-top:4px;background:#fff3c4;border-radius:12px;padding:2px 8px}.word .mean b{color:var(--hot)}
+.hl{color:var(--hot)}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+.nav button{flex:1;height:64px;border-radius:22px;background:#fff;font-size:34px;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.nav button:active{transform:translateY(5px);box-shadow:0 1px 0 rgba(0,0,0,.12)}
+</style>
+<section id="s-letter" class="hide">
+  <div class="big"><button class="glyph" id="glyph"><span id="gch"></span><span class="spk">🔊</span></button></div>
+  <div class="lname" id="lname"></div>
+  <div class="words" id="words"></div>
+  <div class="nav"><button id="prev" aria-label="আগের অক্ষর">◀️</button><button id="next" aria-label="পরের অক্ষর">▶️</button></div>
+</section>
+
+<style>
+.qbar{display:flex;gap:4px;justify-content:center;margin:2px 0 10px;font-size:22px;flex-wrap:wrap}
+.lvl{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
+.lvl button{padding:6px 14px;border-radius:20px;background:#fff;font-weight:700;font-size:16px;box-shadow:0 3px 0 rgba(0,0,0,.1)}
+.lvl button.on{background:var(--ink);color:#fff}
+.ask{display:flex;align-items:center;justify-content:center;gap:16px;margin:6px 0 18px}
+.ask .glyph{width:150px;font-size:100px;border-radius:32px}
+.ask .say{width:110px;height:110px;border-radius:50%;background:#fff;font-size:54px;box-shadow:0 8px 0 rgba(0,0,0,.14);animation:pulse 2s infinite}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.opt{background:#fff;border-radius:28px;min-height:150px;display:grid;place-items:center;box-shadow:0 8px 0 rgba(0,0,0,.14);font-size:88px;line-height:1;font-weight:800}
+.opt:active{transform:translateY(6px);box-shadow:0 2px 0 rgba(0,0,0,.14)}
+.opts.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.opts.n3 .opt{min-height:120px;font-size:66px}
+.opt.pic{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 4px}
+.opt.pic .e{font-size:78px;line-height:1.05}
+.opt.pic .lb{font-size:28px;font-weight:800;line-height:1.15;color:var(--ink)}
+.opts.n3 .opt.pic .e{font-size:56px}.opts.n3 .opt.pic .lb{font-size:21px}
+.opt.ok{background:#b9f6ca;animation:pop .6s}
+.opt.no{background:#eee;opacity:.45;animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.end{text-align:center;padding-top:10px}
+.end .cup{font-size:130px;line-height:1.1;animation:pop 1s infinite}
+.end h2{font-size:34px;margin:6px 0}
+.end .row{font-size:40px;letter-spacing:4px}
+.btn{display:inline-block;margin:14px 6px 0;padding:14px 26px;border-radius:24px;background:var(--hot);color:#fff;font-size:26px;font-weight:800;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.btn.alt{background:#fff;color:var(--ink)}
+</style>
+<section id="s-quiz" class="hide">
+  <div class="tabs" id="quizTabs"></div>
+  <div class="lvl" id="lvl"><button data-n="2">সহজ ●●</button><button data-n="3">মাঝারি ●●●</button><button data-n="4">কঠিন ●●●●</button></div>
+  <div class="qbar" id="qbar"></div>
+  <div id="qbox">
+    <div class="ask" id="ask"></div>
+    <div class="opts" id="opts"></div>
+  </div>
+  <div class="end hide" id="qend">
+    <div class="cup">🏆</div>
+    <h2 id="qscore"></h2>
+    <div class="row" id="qrow"></div>
+    <button class="btn" id="again">🔁 আবার খেলি</button><button class="btn alt" id="qhome">🏠 বাড়ি</button>
+  </div>
+</section>
+
+<style>
+.pad{position:relative;width:min(100%,520px);aspect-ratio:1;margin:0 auto;background:#fff;border-radius:34px;box-shadow:0 10px 0 rgba(0,0,0,.14);overflow:hidden;touch-action:none}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%}
+.tools{display:flex;gap:12px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.tools button{height:64px;min-width:64px;padding:0 18px;border-radius:22px;background:#fff;font-size:28px;font-weight:800;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.tools .done{background:var(--bn);color:#fff}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:8px 2px 14px;scroll-snap-type:x mandatory;margin-bottom:6px}
+.strip.rtl{direction:rtl}
+.strip button{flex:none;width:58px;height:58px;border-radius:16px;background:#fff;font-size:32px;font-weight:800;scroll-snap-align:center;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.strip button.on{color:#fff}
+</style>
+<section id="s-trace" class="hide">
+  <div class="tabs" id="traceTabs"></div>
+  <div class="strip" id="strip"></div>
+  <div class="pad" id="pad"><canvas id="bg"></canvas><canvas id="ink"></canvas></div>
+  <div class="tools">
+    <button id="tsay" aria-label="শুনি">🔊</button>
+    <button id="tclear">🧽 মুছি</button>
+    <button id="tdone" class="done">✅ হয়েছে</button>
+  </div>
+</section>
+<style>
+.dmodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 12px}
+.dmodes button{padding:6px 4px;border-radius:18px;background:#fff;font-weight:800;font-size:16px;line-height:1.1;box-shadow:0 4px 0 rgba(0,0,0,.12);border:3px solid transparent}
+.dmodes button i{display:block;font-style:normal;font-size:24px}
+.dmodes button.on{border-color:#f97316;background:#fff4e6}
+.pics{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory}
+.pics button{flex:none;width:56px;height:56px;border-radius:18px;background:#fff;font-size:36px;scroll-snap-align:center;box-shadow:0 4px 0 rgba(0,0,0,.1);border:3px solid transparent}
+.pics button.on{border-color:#f97316}
+.dpad{position:relative;width:min(100%,520px,calc(100svh - 330px));min-width:240px;aspect-ratio:1;margin:0 auto;background:#fff;border-radius:34px;box-shadow:0 10px 0 rgba(0,0,0,.14);overflow:hidden;touch-action:none}
+.dpad svg,.dpad canvas{position:absolute;inset:0;width:100%;height:100%}
+.dpad canvas.fade{transition:opacity .8s;opacity:0}
+.alive{animation:alive 1.4s ease-in-out 3}
+@keyframes alive{25%{transform:scale(1.08) rotate(-4deg)}50%{transform:scale(.96) rotate(3deg)}75%{transform:scale(1.05) rotate(-2deg)}}
+.reveal{animation:reveal .7s ease-out}
+@keyframes reveal{from{opacity:0;transform:scale(.7)}}
+.dname{text-align:center;font-size:26px;font-weight:800;margin-top:8px;min-height:36px}
+#s-draw .tools{flex-wrap:nowrap;margin-top:4px}#s-draw .tools button{min-width:0;padding:0 12px;height:58px;font-size:22px}
+.pal{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,40px);gap:6px;overflow-x:auto;padding:4px 4px 10px}
+.pal button{flex:none}
+.pal button{width:40px;height:40px;border-radius:50%;border:4px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.pal button.on{transform:scale(1.18);border-color:var(--ink)}
+.dot-next{animation:dotp 0.9s infinite}
+@keyframes dotp{50%{r:11}}
+</style>
+<section id="s-draw" class="hide">
+  <div class="dmodes" id="dmodes">
+    <button data-d="trace"><i>✏️</i>দাগে আঁকি</button>
+    <button data-d="color"><i>🎨</i>রং করি</button>
+    <button data-d="dots"><i>🔢</i>ডট মেলাই</button>
+  </div>
+  <div class="pics" id="pics"></div>
+  <div class="pal hide" id="pal"></div>
+  <div class="dpad" id="dpad"></div>
+  <div class="dname" id="dname"></div>
+  <div class="tools">
+    <button id="dsay" aria-label="নাম শুনি">🔊</button>
+    <button id="dclear">🧽 মুছি</button>
+    <button id="ddone" class="done">✅ হয়েছে</button>
+    <button id="dnext" aria-label="পরের ছবি">▶️</button>
+  </div>
+</section>
+
+</main>
+
+<style>
+.fx{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.cf{position:absolute;top:-40px;font-size:30px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.cheer{position:fixed;left:50%;top:40%;z-index:31;font-size:120px;transform:translate(-50%,-50%);animation:cheer 1.2s forwards;pointer-events:none}
+@keyframes cheer{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}30%{transform:translate(-50%,-50%) scale(1.2);opacity:1}100%{transform:translate(-50%,-90%) scale(1);opacity:0}}
+.note{font-size:13px;text-align:center;opacity:.6;margin-top:28px}
+</style>
+<div class="fx" id="fx"></div>
+<style>
+.setbtn{display:block;margin:26px auto 0;padding:10px 20px;border-radius:20px;background:#fff;font-size:18px;font-weight:700;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(30,20,50,.45);display:grid;place-items:end center}
+.sheet>div{width:min(100%,620px);max-height:92vh;overflow:auto;background:#fff;border-radius:28px 28px 0 0;padding:20px 18px 30px;font-size:17px}
+.sheet h3{margin:0 0 6px;font-size:24px}
+.vopt{display:flex;gap:10px;margin:10px 0 16px;flex-wrap:wrap}
+.vopt button{flex:1;min-width:150px;padding:12px;border-radius:18px;border:3px solid #e6e0f0;font-weight:800;font-size:18px;text-align:center}
+.vopt button.on{border-color:var(--bn);background:#e9f9ef}
+.vrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eee}
+.vrow div{flex:1}.vrow small{display:block;opacity:.7;font-size:14px}
+.vrow button{width:52px;height:52px;border-radius:50%;background:#f3eefc;font-size:24px;flex:none}
+.hint{font-size:15px;background:#fff6d6;border-radius:14px;padding:10px 12px;margin-top:12px}
+</style>
+<button class="setbtn hide" id="setbtn" hidden>⚙️ বাবা-মায়ের সেটিং · কণ্ঠ</button>
+<div class="sheet hide" id="sheet"><div>
+  <h3>কোন কণ্ঠে কথা বলবে?</h3>
+  <div class="vopt" id="vopt">
+    <button data-v="phone">📱 ফোনের কণ্ঠ<br><small>মানুষের মতো, সবচেয়ে পরিষ্কার</small></button>
+    <button data-v="app">🤖 অ্যাপের কণ্ঠ<br><small>ইন্টারনেট ছাড়া চলে</small></button>
+  </div>
+  <div id="vlist"></div>
+  <div class="hint" id="vhint"></div>
+  <button class="btn" id="vclose" style="width:100%">ঠিক আছে</button>
+</div></div>
+
+<script>
+{
+const D = {"bn": {"vowels": [{"c": "অ", "n": "স্বরে অ", "a": "bn_14fb39392c", "w": [{"t": "অজগর", "e": "🐍", "s": 1, "a": "bn_9606a19f67"}, {"t": "অলি", "e": "🐝", "s": 1, "a": "bn_409c635830"}]}, {"c": "আ", "n": "স্বরে আ", "a": "bn_610b27b284", "w": [{"t": "আম", "e": "🥭", "s": 1, "a": "bn_f302b51747"}, {"t": "আনারস", "e": "🍍", "s": 1, "a": "bn_9d5d41e658"}]}, {"c": "ই", "n": "হ্রস্ব ই", "a": "bn_d2eb636204", "w": [{"t": "ইঁদুর", "e": "🐭", "s": 1, "a": "bn_7a766bdd23"}, {"t": "ইট", "e": "🧱", "s": 1, "a": "bn_c99c63b376"}]}, {"c": "ঈ", "n": "দীর্ঘ ঈ", "a": "bn_c78b2ac466", "w": [{"t": "ঈগল", "e": "🦅", "s": 1, "a": "bn_33e1864511"}, {"t": "ঈদ", "e": "🕌", "s": 1, "a": "bn_62244f9ec7"}]}, {"c": "উ", "n": "হ্রস্ব উ", "a": "bn_3f61186bca", "w": [{"t": "উট", "e": "🐫", "s": 1, "a": "bn_50c1b3da0b"}, {"t": "উড়োজাহাজ", "e": "✈️", "s": 1, "a": "bn_0053554a37"}]}, {"c": "ঊ", "n": "দীর্ঘ ঊ", "a": "bn_fb5a067c1c", "w": [{"t": "ঊর্মি", "e": "🌊", "s": 1, "a": "bn_895018cdd5"}, {"t": "ঊষা", "e": "🌅", "s": 1, "a": "bn_a6f17ab5e7"}]}, {"c": "ঋ", "n": "ঋ", "a": "bn_30c3fb5ffc", "w": [{"t": "ঋষি", "e": "🧘", "s": 1, "a": "bn_960d4a375f"}, {"t": "ঋতু", "e": "🍂", "s": 1, "a": "bn_a0445fe455"}]}, {"c": "এ", "n": "এ", "a": "bn_699b96762d", "w": [{"t": "একতারা", "e": "🪕", "s": 1, "a": "bn_25dd312d20"}, {"t": "এক", "e": "1️⃣", "s": 1, "a": "bn_5b8825c45d"}]}, {"c": "ঐ", "n": "ঐ", "a": "bn_0c7e7c42c1", "w": [{"t": "ঐরাবত", "e": "🐘", "s": 1, "a": "bn_0ca4f2ad65"}]}, {"c": "ও", "n": "ও", "a": "bn_0f44b07042", "w": [{"t": "ওল", "e": "🍠", "s": 1, "a": "bn_08f1638dcd"}, {"t": "ওড়না", "e": "🧣", "s": 1, "a": "bn_b7cc0cbe87"}]}, {"c": "ঔ", "n": "ঔ", "a": "bn_7cf698b6dc", "w": [{"t": "ঔষধ", "e": "💊", "s": 1, "a": "bn_71193a606b"}]}], "cons": [{"c": "ক", "n": "ক", "a": "bn_75c06c144d", "w": [{"t": "কলা", "e": "🍌", "s": 1, "a": "bn_367ae459e2"}, {"t": "কবুতর", "e": "🕊️", "s": 1, "a": "bn_c7bc95df01"}]}, {"c": "খ", "n": "খ", "a": "bn_f4a1b846e2", "w": [{"t": "খরগোশ", "e": "🐰", "s": 1, "a": "bn_877dc10227"}, {"t": "খাতা", "e": "📒", "s": 1, "a": "bn_feb8253e92"}]}, {"c": "গ", "n": "গ", "a": "bn_9f6bad20c3", "w": [{"t": "গরু", "e": "🐄", "s": 1, "a": "bn_b1b680da3f"}, {"t": "গাজর", "e": "🥕", "s": 1, "a": "bn_b97be7995c"}]}, {"c": "ঘ", "n": "ঘ", "a": "bn_a77a9ce97e", "w": [{"t": "ঘড়ি", "e": "⏰", "s": 1, "a": "bn_95a679ad0a"}, {"t": "ঘোড়া", "e": "🐴", "s": 1, "a": "bn_4883d674ea"}]}, {"c": "ঙ", "n": "উঁয়ো", "a": "bn_dc6823e6af", "w": [{"t": "ব্যাঙ", "e": "🐸", "s": 0, "a": "bn_5557510de8"}]}, {"c": "চ", "n": "চ", "a": "bn_e341b422b3", "w": [{"t": "চশমা", "e": "👓", "s": 1, "a": "bn_c68da30ba1"}, {"t": "চকলেট", "e": "🍫", "s": 1, "a": "bn_8d1f510c30"}]}, {"c": "ছ", "n": "ছ", "a": "bn_f227175d4e", "w": [{"t": "ছাতা", "e": "☂️", "s": 1, "a": "bn_1c14838136"}, {"t": "ছাগল", "e": "🐐", "s": 1, "a": "bn_996d9d5463"}]}, {"c": "জ", "n": "বর্গীয় জ", "a": "bn_981ee34235", "w": [{"t": "জাহাজ", "e": "🚢", "s": 1, "a": "bn_e5be0a481b"}, {"t": "জিরাফ", "e": "🦒", "s": 1, "a": "bn_baeca380bc"}]}, {"c": "ঝ", "n": "ঝ", "a": "bn_cb9b0642fb", "w": [{"t": "ঝুড়ি", "e": "🧺", "s": 1, "a": "bn_073eca953e"}, {"t": "ঝড়", "e": "🌪️", "s": 1, "a": "bn_b1742010f9"}]}, {"c": "ঞ", "n": "ইঁয়ো", "a": "bn_75d102a9a8", "w": [{"t": "ইঞ্জিন", "e": "🚂", "s": 0, "a": "bn_eda650f202"}]}, {"c": "ট", "n": "ট", "a": "bn_f7b489b70f", "w": [{"t": "টমেটো", "e": "🍅", "s": 1, "a": "bn_2c0b9efab2"}, {"t": "টিয়া", "e": "🦜", "s": 1, "a": "bn_730ce668c3"}]}, {"c": "ঠ", "n": "ঠ", "a": "bn_714076d256", "w": [{"t": "ঠোঁট", "e": "👄", "s": 1, "a": "bn_3b24b50751"}, {"t": "ঠেলাগাড়ি", "e": "🛒", "s": 1, "a": "bn_0f1a833ddf"}]}, {"c": "ড", "n": "ড", "a": "bn_57250a912c", "w": [{"t": "ডিম", "e": "🥚", "s": 1, "a": "bn_c26f47a02a"}, {"t": "ডাব", "e": "🥥", "s": 1, "a": "bn_32887b0a1d"}]}, {"c": "ঢ", "n": "ঢ", "a": "bn_3550a14139", "w": [{"t": "ঢোল", "e": "🥁", "s": 1, "a": "bn_59f0c595fd"}]}, {"c": "ণ", "n": "মূর্ধন্য ণ", "a": "bn_59a2e3171e", "w": [{"t": "হরিণ", "e": "🦌", "s": 0, "a": "bn_8aa0cf6416"}]}, {"c": "ত", "n": "ত", "a": "bn_4aba342e6b", "w": [{"t": "তরমুজ", "e": "🍉", "s": 1, "a": "bn_51a862c047"}, {"t": "তারা", "e": "⭐", "s": 1, "a": "bn_3a083ab2ac"}]}, {"c": "থ", "n": "থ", "a": "bn_153e5b028e", "w": [{"t": "থালা", "e": "🍽️", "s": 1, "a": "bn_6645438550"}, {"t": "থলে", "e": "👜", "s": 1, "a": "bn_d34e1d47e3"}]}, {"c": "দ", "n": "দ", "a": "bn_57a2d0ed9a", "w": [{"t": "দাঁত", "e": "🦷", "s": 1, "a": "bn_04b8197a80"}, {"t": "দরজা", "e": "🚪", "s": 1, "a": "bn_148a520932"}]}, {"c": "ধ", "n": "ধ", "a": "bn_a4e09a9c02", "w": [{"t": "ধান", "e": "🌾", "s": 1, "a": "bn_1f47f09e9b"}, {"t": "ধনুক", "e": "🏹", "s": 1, "a": "bn_c0ef23b63f"}]}, {"c": "ন", "n": "দন্ত্য ন", "a": "bn_d3fd0f724d", "w": [{"t": "নৌকা", "e": "⛵", "s": 1, "a": "bn_94f7de4360"}, {"t": "নাক", "e": "👃", "s": 1, "a": "bn_f5f18c8fcf"}]}, {"c": "প", "n": "প", "a": "bn_d7eb6fa63b", "w": [{"t": "পাখি", "e": "🐦", "s": 1, "a": "bn_00db186869"}, {"t": "প্রজাপতি", "e": "🦋", "s": 1, "a": "bn_96f0f563ad"}]}, {"c": "ফ", "n": "ফ", "a": "bn_eb97e83289", "w": [{"t": "ফুল", "e": "🌸", "s": 1, "a": "bn_e535124817"}, {"t": "ফুটবল", "e": "⚽", "s": 1, "a": "bn_a6f03e8de6"}]}, {"c": "ব", "n": "ব", "a": "bn_2b3a98ee46", "w": [{"t": "বই", "e": "📚", "s": 1, "a": "bn_b9fcb69b54"}, {"t": "বাঘ", "e": "🐯", "s": 1, "a": "bn_19fc159db0"}]}, {"c": "ভ", "n": "ভ", "a": "bn_4177b37877", "w": [{"t": "ভালুক", "e": "🐻", "s": 1, "a": "bn_74148da25c"}, {"t": "ভাত", "e": "🍚", "s": 1, "a": "bn_ecb18e4bc4"}]}, {"c": "ম", "n": "ম", "a": "bn_4ffb7f759a", "w": [{"t": "মাছ", "e": "🐟", "s": 1, "a": "bn_f227b2705d"}, {"t": "মুরগি", "e": "🐔", "s": 1, "a": "bn_c5268f605e"}]}, {"c": "য", "n": "অন্তঃস্থ য", "a": "bn_590b7cef22", "w": [{"t": "যানবাহন", "e": "🚌", "s": 1, "a": "bn_a78d91e8ce"}, {"t": "যন্ত্র", "e": "🔧", "s": 1, "a": "bn_49142a86a1"}]}, {"c": "র", "n": "র", "a": "bn_e9afd5d594", "w": [{"t": "রকেট", "e": "🚀", "s": 1, "a": "bn_07e5374e8d"}, {"t": "রংধনু", "e": "🌈", "s": 1, "a": "bn_98e20adac0"}]}, {"c": "ল", "n": "ল", "a": "bn_6ca52127a5", "w": [{"t": "লেবু", "e": "🍋", "s": 1, "a": "bn_d7172c1465"}, {"t": "লবণ", "e": "🧂", "s": 1, "a": "bn_388f137e6d"}]}, {"c": "শ", "n": "তালব্য শ", "a": "bn_068b4cc9d3", "w": [{"t": "শসা", "e": "🥒", "s": 1, "a": "bn_13ea8d2c65"}, {"t": "শামুক", "e": "🐌", "s": 1, "a": "bn_cd56315cb9"}]}, {"c": "ষ", "n": "মূর্ধন্য ষ", "a": "bn_a1d4047f1c", "w": [{"t": "ষাঁড়", "e": "🐂", "s": 1, "a": "bn_2ff490d79c"}]}, {"c": "স", "n": "দন্ত্য স", "a": "bn_ce2bb8847f", "w": [{"t": "সূর্য", "e": "☀️", "s": 1, "a": "bn_8138c01d97"}, {"t": "সিংহ", "e": "🦁", "s": 1, "a": "bn_d356b522ba"}]}, {"c": "হ", "n": "হ", "a": "bn_a211833259", "w": [{"t": "হাঁস", "e": "🦆", "s": 1, "a": "bn_b6e51ff493"}, {"t": "হাত", "e": "✋", "s": 1, "a": "bn_76cc273885"}]}, {"c": "ড়", "n": "ড-য় শূন্য ড়", "a": "bn_3bece24edb", "w": [{"t": "পাহাড়", "e": "⛰️", "s": 0, "a": "bn_214c19d20f"}, {"t": "গাড়ি", "e": "🚗", "s": 0, "a": "bn_cdb04e5e15"}]}, {"c": "ঢ়", "n": "ঢ-য় শূন্য ঢ়", "a": "bn_b19274c0c7", "w": [{"t": "আষাঢ়", "e": "🌧️", "s": 0, "a": "bn_59812fbdea"}]}, {"c": "য়", "n": "অন্তঃস্থ য়", "a": "bn_91402c3b3d", "w": [{"t": "ময়ূর", "e": "🦚", "s": 0, "a": "bn_10e5cdc4ec"}, {"t": "চেয়ার", "e": "🪑", "s": 0, "a": "bn_9688135cfd"}]}, {"c": "ৎ", "n": "খণ্ড ত", "a": "bn_b676bcfe50", "w": [{"t": "উৎসব", "e": "🎉", "s": 0, "a": "bn_43b6b56787"}]}, {"c": "ং", "n": "অনুস্বার", "a": "bn_2c08342368", "w": [{"t": "রং", "e": "🎨", "s": 0, "a": "bn_deeb889bad"}]}, {"c": "ঃ", "n": "বিসর্গ", "a": "bn_e02640ff83", "w": [{"t": "দুঃখ", "e": "😢", "s": 0, "a": "bn_628ad61408"}]}, {"c": "ঁ", "n": "চন্দ্রবিন্দু", "a": "bn_5c08b915f2", "w": [{"t": "চাঁদ", "e": "🌙", "s": 0, "a": "bn_02141dd6a8"}]}]}, "en": [{"c": "A", "n": "এ", "a": "en_7a93280f3d", "w": [{"t": "Apple", "e": "🍎", "s": 1, "m": "আপেল", "a": "en_5db5ec602f", "ma": "bn_38abba3263", "wa": "en_89c2a64987"}, {"t": "Ant", "e": "🐜", "s": 1, "m": "পিঁপড়া", "a": "en_013b3d9119", "ma": "bn_7bcbebc33a", "wa": "en_206048d492"}]}, {"c": "B", "n": "বি", "a": "en_45fcc2279d", "w": [{"t": "Ball", "e": "🏀", "s": 1, "m": "বল", "a": "en_474b74dde7", "ma": "bn_ecebada5c9", "wa": "en_c637525605"}, {"t": "Banana", "e": "🍌", "s": 1, "m": "কলা", "a": "en_a5871e00d1", "ma": "bn_367ae459e2", "wa": "en_379fab2cd6"}]}, {"c": "C", "n": "সি", "a": "en_9bce147872", "w": [{"t": "Cat", "e": "🐱", "s": 1, "m": "বিড়াল", "a": "en_cda6966af3", "ma": "bn_d91d02abb5", "wa": "en_09a1446169"}, {"t": "Car", "e": "🚗", "s": 1, "m": "গাড়ি", "a": "en_f4a5c88e55", "ma": "bn_cdb04e5e15", "wa": "en_ed3ceba0ed"}]}, {"c": "D", "n": "ডি", "a": "en_d0904fd99a", "w": [{"t": "Dog", "e": "🐶", "s": 1, "m": "কুকুর", "a": "en_39827bb3a8", "ma": "bn_7ec7deb12d", "wa": "en_0407830945"}, {"t": "Duck", "e": "🦆", "s": 1, "m": "হাঁস", "a": "en_87368f9254", "ma": "bn_b6e51ff493", "wa": "en_bb2a78ab5b"}]}, {"c": "E", "n": "ই", "a": "en_787c7e31d7", "w": [{"t": "Elephant", "e": "🐘", "s": 1, "m": "হাতি", "a": "en_c99825a048", "ma": "bn_0e226e2e05", "wa": "en_f9fd56f87d"}, {"t": "Egg", "e": "🥚", "s": 1, "m": "ডিম", "a": "en_c20d690104", "ma": "bn_c26f47a02a", "wa": "en_19b20ae937"}]}, {"c": "F", "n": "এফ", "a": "en_e347164d8c", "w": [{"t": "Fish", "e": "🐟", "s": 1, "m": "মাছ", "a": "en_07751bfe9d", "ma": "bn_f227b2705d", "wa": "en_955dc4529f"}, {"t": "Frog", "e": "🐸", "s": 1, "m": "ব্যাঙ", "a": "en_fd850b0ebd", "ma": "bn_5557510de8", "wa": "en_c74183520b"}]}, {"c": "G", "n": "জি", "a": "en_6d8b3c0697", "w": [{"t": "Grapes", "e": "🍇", "s": 1, "m": "আঙুর", "a": "en_d64a3f6da6", "ma": "bn_22f2d43132", "wa": "en_beee2ff591"}, {"t": "Giraffe", "e": "🦒", "s": 1, "m": "জিরাফ", "a": "en_d206f4dfb7", "ma": "bn_baeca380bc", "wa": "en_976ee9ff81"}]}, {"c": "H", "n": "এইচ", "a": "en_42a2f2ea04", "w": [{"t": "Horse", "e": "🐴", "s": 1, "m": "ঘোড়া", "a": "en_ad5b20ac4e", "ma": "bn_4883d674ea", "wa": "en_55702d1875"}, {"t": "Hat", "e": "🎩", "s": 1, "m": "টুপি", "a": "en_e758f800a0", "ma": "bn_535e1e0783", "wa": "en_99786673c4"}]}, {"c": "I", "n": "আই", "a": "en_8dc94de72b", "w": [{"t": "Ice cream", "e": "🍦", "s": 1, "m": "আইসক্রিম", "a": "en_c6e37e7551", "ma": "bn_e791c93fce", "wa": "en_faf5dd8422"}, {"t": "Ice", "e": "🧊", "s": 1, "m": "বরফ", "a": "en_4c26ae84c2", "ma": "bn_14b452ed48", "wa": "en_4defd04e1c"}]}, {"c": "J", "n": "জে", "a": "en_913cf8dd84", "w": [{"t": "Juice", "e": "🧃", "s": 1, "m": "জুস", "a": "en_b3f4776e34", "ma": "bn_422a05a094", "wa": "en_6560bf7473"}, {"t": "Jeep", "e": "🚙", "s": 1, "m": "জিপ গাড়ি", "a": "en_6ad53a484c", "ma": "bn_2f4b07a559", "wa": "en_da56816b9c"}]}, {"c": "K", "n": "কে", "a": "en_69d8e48787", "w": [{"t": "Kite", "e": "🪁", "s": 1, "m": "ঘুড়ি", "a": "en_c01fc5f53f", "ma": "bn_06076c155c", "wa": "en_6894641367"}, {"t": "Key", "e": "🔑", "s": 1, "m": "চাবি", "a": "en_8e4ccbf551", "ma": "bn_5d4c0bcae3", "wa": "en_ef53cef775"}]}, {"c": "L", "n": "এল", "a": "en_ad406f40cf", "w": [{"t": "Lion", "e": "🦁", "s": 1, "m": "সিংহ", "a": "en_c43ee5a849", "ma": "bn_d356b522ba", "wa": "en_20296cfffe"}, {"t": "Leaf", "e": "🍃", "s": 1, "m": "পাতা", "a": "en_33d73c1177", "ma": "bn_8a1288ac1d", "wa": "en_a4b13b534f"}]}, {"c": "M", "n": "এম", "a": "en_0ae1285ce5", "w": [{"t": "Monkey", "e": "🐒", "s": 1, "m": "বানর", "a": "en_263417ede6", "ma": "bn_1e341879fd", "wa": "en_3113040308"}, {"t": "Moon", "e": "🌙", "s": 1, "m": "চাঁদ", "a": "en_3cb8015db9", "ma": "bn_02141dd6a8", "wa": "en_515054dd76"}]}, {"c": "N", "n": "এন", "a": "en_2c45f80c65", "w": [{"t": "Nose", "e": "👃", "s": 1, "m": "নাক", "a": "en_8d5554f459", "ma": "bn_f5f18c8fcf", "wa": "en_5081890b10"}, {"t": "Nut", "e": "🥜", "s": 1, "m": "বাদাম", "a": "en_7255a029e8", "ma": "bn_54228f3889", "wa": "en_4f3f81cf7f"}]}, {"c": "O", "n": "ও", "a": "en_7a2507fa3d", "w": [{"t": "Orange", "e": "🍊", "s": 1, "m": "কমলা", "a": "en_98d569ba6f", "ma": "bn_b66f03dbd0", "wa": "en_445733d703"}, {"t": "Owl", "e": "🦉", "s": 1, "m": "পেঁচা", "a": "en_b09da21d51", "ma": "bn_1c5e6aec63", "wa": "en_0224184388"}]}, {"c": "P", "n": "পি", "a": "en_b69137a4d7", "w": [{"t": "Parrot", "e": "🦜", "s": 1, "m": "টিয়া পাখি", "a": "en_2509b1b7c9", "ma": "bn_961c3f00df", "wa": "en_62bbc80885"}, {"t": "Pizza", "e": "🍕", "s": 1, "m": "পিৎজা", "a": "en_fd52815390", "ma": "bn_0683c37c5a", "wa": "en_effc0ee079"}]}, {"c": "Q", "n": "কিউ", "a": "en_12f31853fb", "w": [{"t": "Queen", "e": "👸", "s": 1, "m": "রানি", "a": "en_550aa979fc", "ma": "bn_2a7d2b291a", "wa": "en_6021d88877"}]}, {"c": "R", "n": "আর", "a": "en_65a96ecb06", "w": [{"t": "Rabbit", "e": "🐰", "s": 1, "m": "খরগোশ", "a": "en_73584c4d3d", "ma": "bn_877dc10227", "wa": "en_e7ac0b6e8e"}, {"t": "Rainbow", "e": "🌈", "s": 1, "m": "রংধনু", "a": "en_023f21b25c", "ma": "bn_98e20adac0", "wa": "en_a12c48c2d1"}]}, {"c": "S", "n": "এস", "a": "en_1efc59b0b9", "w": [{"t": "Sun", "e": "☀️", "s": 1, "m": "সূর্য", "a": "en_5961b0acb2", "ma": "bn_8138c01d97", "wa": "en_7653679b81"}, {"t": "Star", "e": "⭐", "s": 1, "m": "তারা", "a": "en_defe84abca", "ma": "bn_3a083ab2ac", "wa": "en_cc43f4c458"}]}, {"c": "T", "n": "টি", "a": "en_9292a5e088", "w": [{"t": "Tiger", "e": "🐯", "s": 1, "m": "বাঘ", "a": "en_b254c18673", "ma": "bn_19fc159db0", "wa": "en_9f5ce404c0"}, {"t": "Tree", "e": "🌳", "s": 1, "m": "গাছ", "a": "en_a4712bc7ed", "ma": "bn_b0c0f8591a", "wa": "en_c0f291684b"}]}, {"c": "U", "n": "ইউ", "a": "en_ba422aec1e", "w": [{"t": "Umbrella", "e": "☂️", "s": 1, "m": "ছাতা", "a": "en_b69b198888", "ma": "bn_1c14838136", "wa": "en_7e55e059d0"}, {"t": "Unicorn", "e": "🦄", "s": 1, "m": "ইউনিকর্ন", "a": "en_977c9d6324", "ma": "bn_a12fd07aeb", "wa": "en_595ba66210"}]}, {"c": "V", "n": "ভি", "a": "en_2a8f4d033f", "w": [{"t": "Violin", "e": "🎻", "s": 1, "m": "বেহালা", "a": "en_d08e49dc27", "ma": "bn_7ba6812588", "wa": "en_4548386cb7"}, {"t": "Volcano", "e": "🌋", "s": 1, "m": "আগ্নেয়গিরি", "a": "en_5aa2e0e65e", "ma": "bn_df3f2cd225", "wa": "en_0b5d03b511"}]}, {"c": "W", "n": "ডাবলিউ", "a": "en_09ff4f6721", "w": [{"t": "Whale", "e": "🐳", "s": 1, "m": "তিমি", "a": "en_d2895f1307", "ma": "bn_874a989960", "wa": "en_7b9c9eadd8"}, {"t": "Watch", "e": "⌚", "s": 1, "m": "হাতঘড়ি", "a": "en_dc2e6de1e6", "ma": "bn_33e334b40b", "wa": "en_ec940d8277"}]}, {"c": "X", "n": "এক্স", "a": "en_3d2f9e254a", "w": [{"t": "Fox", "e": "🦊", "s": 0, "m": "শিয়াল", "a": "en_cf5acb1deb", "ma": "bn_d310424d4d", "wa": "en_7edbaa606e"}, {"t": "Box", "e": "📦", "s": 0, "m": "বাক্স", "a": "en_c96ae08533", "ma": "bn_fe1b7c45af", "wa": "en_f511e530ae"}]}, {"c": "Y", "n": "ওয়াই", "a": "en_92fcd05c47", "w": [{"t": "Yo-yo", "e": "🪀", "s": 1, "m": "ইয়ো-ইয়ো", "a": "en_6cfb0e7240", "ma": "bn_9e00721dfd", "wa": "en_d9d6d0b3bf"}]}, {"c": "Z", "n": "জেড", "a": "en_d400b547d4", "w": [{"t": "Zebra", "e": "🦓", "s": 1, "m": "জেব্রা", "a": "en_127ad3e370", "ma": "bn_6c28ca238a", "wa": "en_a60dec3fc1"}]}], "ar": [{"c": "ا", "n": "আলিফ", "a": "ar_960a63772b", "w": [{"t": "أَسَد", "e": "🦁", "s": 1, "p": "আসাদ", "m": "সিংহ", "a": "ar_27fd4f0211", "ma": "bn_d356b522ba"}, {"t": "أَرْنَب", "e": "🐰", "s": 1, "p": "আরনাব", "m": "খরগোশ", "a": "ar_98e1ad1c9f", "ma": "bn_877dc10227"}]}, {"c": "ب", "n": "বা", "a": "ar_c24965d3ce", "w": [{"t": "بَطَّة", "e": "🦆", "s": 1, "p": "বাত্তাহ", "m": "হাঁস", "a": "ar_7c5f3e623e", "ma": "bn_b6e51ff493"}, {"t": "بَيْت", "e": "🏠", "s": 1, "p": "বাইত", "m": "ঘর", "a": "ar_48c0e10723", "ma": "bn_5f27814405"}]}, {"c": "ت", "n": "তা", "a": "ar_3fba1e9aa2", "w": [{"t": "تُفَّاحَة", "e": "🍎", "s": 1, "p": "তুফফাহাহ", "m": "আপেল", "a": "ar_b9b9517acb", "ma": "bn_38abba3263"}, {"t": "تَاج", "e": "👑", "s": 1, "p": "তাজ", "m": "মুকুট", "a": "ar_d454ec662d", "ma": "bn_fdbacdbadd"}]}, {"c": "ث", "n": "ছা", "a": "ar_8358693dd1", "w": [{"t": "ثَعْلَب", "e": "🦊", "s": 1, "p": "ছা'লাব", "m": "শিয়াল", "a": "ar_b7f5410bdd", "ma": "bn_d310424d4d"}, {"t": "ثَلْج", "e": "❄️", "s": 1, "p": "ছালজ", "m": "বরফ", "a": "ar_6261d09082", "ma": "bn_14b452ed48"}]}, {"c": "ج", "n": "জিম", "a": "ar_c0a755f5ef", "w": [{"t": "جَمَل", "e": "🐫", "s": 1, "p": "জামাল", "m": "উট", "a": "ar_18a56770d4", "ma": "bn_50c1b3da0b"}, {"t": "جَزَر", "e": "🥕", "s": 1, "p": "জাযার", "m": "গাজর", "a": "ar_80ff444787", "ma": "bn_b97be7995c"}]}, {"c": "ح", "n": "হা", "a": "ar_156c337866", "w": [{"t": "حِصَان", "e": "🐴", "s": 1, "p": "হিসান", "m": "ঘোড়া", "a": "ar_9744ef0dbc", "ma": "bn_4883d674ea"}, {"t": "حَلِيب", "e": "🥛", "s": 1, "p": "হালিব", "m": "দুধ", "a": "ar_2212253230", "ma": "bn_a1e6481d27"}]}, {"c": "خ", "n": "খা", "a": "ar_d538c520ed", "w": [{"t": "خَرُوف", "e": "🐑", "s": 1, "p": "খারুফ", "m": "ভেড়া", "a": "ar_40f6258ee0", "ma": "bn_0190d98656"}, {"t": "خُبْز", "e": "🍞", "s": 1, "p": "খুবয", "m": "রুটি", "a": "ar_11311ff932", "ma": "bn_6873a5dc9e"}]}, {"c": "د", "n": "দাল", "a": "ar_39dd53b757", "w": [{"t": "دُبّ", "e": "🐻", "s": 1, "p": "দুব্ব", "m": "ভালুক", "a": "ar_20f298f026", "ma": "bn_74148da25c"}, {"t": "دَجَاجَة", "e": "🐔", "s": 1, "p": "দাজাজাহ", "m": "মুরগি", "a": "ar_f1411daf92", "ma": "bn_c5268f605e"}]}, {"c": "ذ", "n": "যাল", "a": "ar_590a753a03", "w": [{"t": "ذِئْب", "e": "🐺", "s": 1, "p": "যি'ব", "m": "নেকড়ে", "a": "ar_1796383033", "ma": "bn_3cd16ff720"}, {"t": "ذُرَة", "e": "🌽", "s": 1, "p": "যুরাহ", "m": "ভুট্টা", "a": "ar_7b2b369d7e", "ma": "bn_5e9885317b"}]}, {"c": "ر", "n": "রা", "a": "ar_8f123fa493", "w": [{"t": "رَجُل", "e": "👨", "s": 1, "p": "রাজুল", "m": "পুরুষ মানুষ", "a": "ar_76f4b6565a", "ma": "bn_320aa5a21a"}, {"t": "رَادْيُو", "e": "📻", "s": 1, "p": "রাদিও", "m": "রেডিও", "a": "ar_1db96b77db", "ma": "bn_89313e3118"}]}, {"c": "ز", "n": "যা", "a": "ar_7c8405800c", "w": [{"t": "زَرَافَة", "e": "🦒", "s": 1, "p": "যারাফাহ", "m": "জিরাফ", "a": "ar_47da4862af", "ma": "bn_baeca380bc"}, {"t": "زَهْرَة", "e": "🌸", "s": 1, "p": "যাহরাহ", "m": "ফুল", "a": "ar_f2844c2884", "ma": "bn_e535124817"}]}, {"c": "س", "n": "সিন", "a": "ar_88168af548", "w": [{"t": "سَمَكَة", "e": "🐟", "s": 1, "p": "সামাকাহ", "m": "মাছ", "a": "ar_191d3b9b05", "ma": "bn_f227b2705d"}, {"t": "سَاعَة", "e": "⌚", "s": 1, "p": "সা'আহ", "m": "ঘড়ি", "a": "ar_1a847cb62f", "ma": "bn_95a679ad0a"}]}, {"c": "ش", "n": "শিন", "a": "ar_e4c5f20c1d", "w": [{"t": "شَمْس", "e": "☀️", "s": 1, "p": "শামস", "m": "সূর্য", "a": "ar_2116bdbbd6", "ma": "bn_8138c01d97"}, {"t": "شَجَرَة", "e": "🌳", "s": 1, "p": "শাজারাহ", "m": "গাছ", "a": "ar_eeb0952516", "ma": "bn_b0c0f8591a"}]}, {"c": "ص", "n": "সোয়াদ", "a": "ar_75d76c256c", "w": [{"t": "صَقْر", "e": "🦅", "s": 1, "p": "সাকর", "m": "বাজপাখি", "a": "ar_e342a1284b", "ma": "bn_b003621644"}, {"t": "صَارُوخ", "e": "🚀", "s": 1, "p": "সারুখ", "m": "রকেট", "a": "ar_86365849ba", "ma": "bn_07e5374e8d"}]}, {"c": "ض", "n": "দোয়াদ", "a": "ar_cd88da6891", "w": [{"t": "ضِفْدَع", "e": "🐸", "s": 1, "p": "দিফদা'", "m": "ব্যাঙ", "a": "ar_02dad5c836", "ma": "bn_5557510de8"}]}, {"c": "ط", "n": "ত্বা", "a": "ar_aa1e8e8958", "w": [{"t": "طَائِرَة", "e": "✈️", "s": 1, "p": "তায়িরাহ", "m": "উড়োজাহাজ", "a": "ar_4889a8cc16", "ma": "bn_0053554a37"}, {"t": "طَمَاطِم", "e": "🍅", "s": 1, "p": "তামাতিম", "m": "টমেটো", "a": "ar_8604a79668", "ma": "bn_2c0b9efab2"}]}, {"c": "ظ", "n": "যোয়া", "a": "ar_aab7ef75cb", "w": [{"t": "ظَرْف", "e": "✉️", "s": 1, "p": "যারফ", "m": "খাম", "a": "ar_7c67e2b972", "ma": "bn_e60479456d"}, {"t": "ظُفْر", "e": "💅", "s": 1, "p": "যুফর", "m": "নখ", "a": "ar_52108e4644", "ma": "bn_1556bb18eb"}]}, {"c": "ع", "n": "আইন", "a": "ar_394ee90f73", "w": [{"t": "عَيْن", "e": "👁️", "s": 1, "p": "আইন", "m": "চোখ", "a": "ar_394ee90f73", "ma": "bn_c47de9fdf1"}, {"t": "عِنَب", "e": "🍇", "s": 1, "p": "ইনাব", "m": "আঙুর", "a": "ar_a07db104db", "ma": "bn_22f2d43132"}]}, {"c": "غ", "n": "গাইন", "a": "ar_9ecc705002", "w": [{"t": "غَزَال", "e": "🦌", "s": 1, "p": "গাযাল", "m": "হরিণ", "a": "ar_e18f15576b", "ma": "bn_8aa0cf6416"}, {"t": "غَيْمَة", "e": "☁️", "s": 1, "p": "গাইমাহ", "m": "মেঘ", "a": "ar_5e5c8f595b", "ma": "bn_195a3413e7"}]}, {"c": "ف", "n": "ফা", "a": "ar_f317c54e30", "w": [{"t": "فِيل", "e": "🐘", "s": 1, "p": "ফিল", "m": "হাতি", "a": "ar_c2423fe06b", "ma": "bn_0e226e2e05"}, {"t": "فَرَاشَة", "e": "🦋", "s": 1, "p": "ফারাশাহ", "m": "প্রজাপতি", "a": "ar_8b6fee9b16", "ma": "bn_96f0f563ad"}]}, {"c": "ق", "n": "ক্বাফ", "a": "ar_53456b8f91", "w": [{"t": "قَمَر", "e": "🌙", "s": 1, "p": "কামার", "m": "চাঁদ", "a": "ar_b2f5e6d5a0", "ma": "bn_02141dd6a8"}, {"t": "قِطَّة", "e": "🐱", "s": 1, "p": "কিত্তাহ", "m": "বিড়াল", "a": "ar_775b613b17", "ma": "bn_d91d02abb5"}]}, {"c": "ك", "n": "কাফ", "a": "ar_0601160d96", "w": [{"t": "كَلْب", "e": "🐶", "s": 1, "p": "কালব", "m": "কুকুর", "a": "ar_f600c8af54", "ma": "bn_7ec7deb12d"}, {"t": "كُرَة", "e": "⚽", "s": 1, "p": "কুরাহ", "m": "বল", "a": "ar_8b72e07539", "ma": "bn_ecebada5c9"}]}, {"c": "ل", "n": "লাম", "a": "ar_03c166c56c", "w": [{"t": "لَيْمُون", "e": "🍋", "s": 1, "p": "লাইমুন", "m": "লেবু", "a": "ar_041b50a144", "ma": "bn_d7172c1465"}, {"t": "لِسَان", "e": "👅", "s": 1, "p": "লিসান", "m": "জিহ্বা", "a": "ar_f169cb4a79", "ma": "bn_42c9e8a5d3"}]}, {"c": "م", "n": "মিম", "a": "ar_677ceae264", "w": [{"t": "مَوْز", "e": "🍌", "s": 1, "p": "মাওয", "m": "কলা", "a": "ar_a709653aa8", "ma": "bn_367ae459e2"}, {"t": "مِفْتَاح", "e": "🔑", "s": 1, "p": "মিফতাহ", "m": "চাবি", "a": "ar_1568255e27", "ma": "bn_5d4c0bcae3"}]}, {"c": "ن", "n": "নুন", "a": "ar_d1a077e14b", "w": [{"t": "نَحْلَة", "e": "🐝", "s": 1, "p": "নাহলাহ", "m": "মৌমাছি", "a": "ar_2dcb98a459", "ma": "bn_136b316db2"}, {"t": "نَجْمَة", "e": "⭐", "s": 1, "p": "নাজমাহ", "m": "তারা", "a": "ar_b962cf794e", "ma": "bn_3a083ab2ac"}]}, {"c": "و", "n": "ওয়াও", "a": "ar_0f50fc7096", "w": [{"t": "وَرْدَة", "e": "🌹", "s": 1, "p": "ওয়ারদাহ", "m": "গোলাপ", "a": "ar_d58c90f874", "ma": "bn_a1b635c9e5"}, {"t": "وَلَد", "e": "👦", "s": 1, "p": "ওয়ালাদ", "m": "ছেলে", "a": "ar_0eb1cc556f", "ma": "bn_2457e1a485"}]}, {"c": "ه", "n": "হা", "a": "ar_5393da2c02", "w": [{"t": "هَدِيَّة", "e": "🎁", "s": 1, "p": "হাদিয়্যাহ", "m": "উপহার", "a": "ar_7f63bebd5f", "ma": "bn_2b552b706a"}, {"t": "هَاتِف", "e": "📱", "s": 1, "p": "হাতিফ", "m": "ফোন", "a": "ar_91ec8c1978", "ma": "bn_ecc0642c89"}]}, {"c": "ء", "n": "হামযা", "a": "ar_8508ba0fff", "w": [{"t": "مَاء", "e": "💧", "s": 0, "p": "মা-আ", "m": "পানি", "a": "ar_5a820ae5ee", "ma": "bn_d7585ba821"}, {"t": "سَمَاء", "e": "🌤️", "s": 0, "p": "সামা-আ", "m": "আকাশ", "a": "ar_f9be7505df", "ma": "bn_e273c1397d"}]}, {"c": "ي", "n": "ইয়া", "a": "ar_aa6aa573ff", "w": [{"t": "يَد", "e": "✋", "s": 1, "p": "ইয়াদ", "m": "হাত", "a": "ar_d40e450f95", "ma": "bn_76cc273885"}, {"t": "يَمَامَة", "e": "🕊️", "s": 1, "p": "ইয়ামামাহ", "m": "ঘুঘু পাখি", "a": "ar_a3e09eedea", "ma": "bn_e2b21aee62"}]}], "phr": {"q_starts": "bn_6dd5ebbb19", "q_find": "bn_c2acbf6fd4", "ok1": "bn_45e4beae07", "ok2": "bn_76b9859eb8", "ok3": "bn_5b150521f0", "ok4": "bn_664df17a5b", "ok5": "bn_5e27ad255c", "no1": "bn_e3d5ff1897", "no2": "bn_489227577e", "no3": "bn_4400521c14", "welcome": "bn_eb4c3a7872", "pick_lang": "bn_2cc3895869", "lang_bn": "bn_d3a163012a", "lang_en": "bn_e525dd788f", "lang_ar": "bn_a18c9e99f6", "mode_learn": "bn_18661226cb", "mode_quiz": "bn_8b6c5e1a99", "mode_trace": "bn_4a174530b2", "sec_vowel": "bn_c29dbb5a64", "sec_cons": "bn_803c034fd2", "done": "bn_ba4f292f5f", "trace_hint": "bn_c7ed0e7e01", "trace_ok": "bn_c0c7aea9a9", "meaning": "bn_efb309477a"}};
+const COLORS = ["#ff4d6d","#ff8c42","#ffb703","#12a150","#06b6d4","#2f6bff","#8a3ffc","#e83e8c","#20c997","#fd7e14"];
+const LCOL = {bn:"#12a150",en:"#2f6bff",ar:"#8a3ffc"};
+const $ = id => document.getElementById(id);
+const BND = "০১২৩৪৫৬৭৮৯";
+const bnNum = n => String(n).replace(/\d/g, d => BND[d]);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rnd = n => Math.floor(Math.random() * n);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- saved progress ---------- */
+let S = {stars: 0, got: {}, lvl: 3, voice: "phone", lmode: "letters"};
+try { Object.assign(S, JSON.parse(localStorage.getItem("kidabc.v1") || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem("kidabc.v1", JSON.stringify(S)); } catch (e) {} };
+function addStar(id) {
+  S.stars++; if (id) S.got[id] = (S.got[id] || 0) + 1; save();
+  const el = $("stars"); el.textContent = "⭐ " + bnNum(S.stars);
+  el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump");
+}
+$("stars").textContent = "⭐ " + bnNum(S.stars);
+
+/* ---------- audio ---------- */
+const AC = new (window.AudioContext || window.webkitAudioContext)();
+const bufs = {};
+const packs = {};
+function pack(l) {
+  if (!packs[l]) packs[l] = fetch("audio/" + l + ".json").then(r => r.json()).catch(e => { delete packs[l]; throw e; });
+  return packs[l];
+}
+pack("bn");
+function load(k) {
+  if (!bufs[k]) bufs[k] = pack(k.slice(0, 2)).then(p => {
+    const s = atob(p[k]), u = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+    return new Promise((ok, no) => AC.decodeAudioData(u.buffer, ok, no));
+  }).catch(e => { delete bufs[k]; throw e; });
+  return bufs[k];
+}
+let token = 0, live = [];
+/* phone voices (Google / Apple neural voices through the browser) */
+const TX = {"bn_14fb39392c":["bn","স্বরে অ।"],"bn_9606a19f67":["bn","অজগর।"],"bn_409c635830":["bn","অলি।"],"bn_610b27b284":["bn","স্বরে আ।"],"bn_f302b51747":["bn","আম।"],"bn_9d5d41e658":["bn","আনারস।"],"bn_d2eb636204":["bn","হ্রস্ব ই।"],"bn_7a766bdd23":["bn","ইঁদুর।"],"bn_c99c63b376":["bn","ইট।"],"bn_c78b2ac466":["bn","দীর্ঘ ঈ।"],"bn_33e1864511":["bn","ঈগল।"],"bn_62244f9ec7":["bn","ঈদ।"],"bn_3f61186bca":["bn","হ্রস্ব উ।"],"bn_50c1b3da0b":["bn","উট।"],"bn_0053554a37":["bn","উড়োজাহাজ।"],"bn_fb5a067c1c":["bn","দীর্ঘ ঊ।"],"bn_895018cdd5":["bn","ঊর্মি।"],"bn_a6f17ab5e7":["bn","ঊষা।"],"bn_30c3fb5ffc":["bn","ঋ।"],"bn_960d4a375f":["bn","ঋষি।"],"bn_a0445fe455":["bn","ঋতু।"],"bn_699b96762d":["bn","এ।"],"bn_25dd312d20":["bn","একতারা।"],"bn_5b8825c45d":["bn","এক।"],"bn_0c7e7c42c1":["bn","ঐ।"],"bn_0ca4f2ad65":["bn","ঐরাবত।"],"bn_0f44b07042":["bn","ও।"],"bn_08f1638dcd":["bn","ওল।"],"bn_b7cc0cbe87":["bn","ওড়না।"],"bn_7cf698b6dc":["bn","ঔ।"],"bn_71193a606b":["bn","ঔষধ।"],"bn_75c06c144d":["bn","ক।"],"bn_367ae459e2":["bn","কলা।"],"bn_c7bc95df01":["bn","কবুতর।"],"bn_f4a1b846e2":["bn","খ।"],"bn_877dc10227":["bn","খরগোশ।"],"bn_feb8253e92":["bn","খাতা।"],"bn_9f6bad20c3":["bn","গ।"],"bn_b1b680da3f":["bn","গরু।"],"bn_b97be7995c":["bn","গাজর।"],"bn_a77a9ce97e":["bn","ঘ।"],"bn_95a679ad0a":["bn","ঘড়ি।"],"bn_4883d674ea":["bn","ঘোড়া।"],"bn_dc6823e6af":["bn","উঁয়ো।"],"bn_5557510de8":["bn","ব্যাঙ।"],"bn_e341b422b3":["bn","চ।"],"bn_c68da30ba1":["bn","চশমা।"],"bn_8d1f510c30":["bn","চকলেট।"],"bn_f227175d4e":["bn","ছ।"],"bn_1c14838136":["bn","ছাতা।"],"bn_996d9d5463":["bn","ছাগল।"],"bn_981ee34235":["bn","বর্গীয় জ।"],"bn_e5be0a481b":["bn","জাহাজ।"],"bn_baeca380bc":["bn","জিরাফ।"],"bn_cb9b0642fb":["bn","ঝ।"],"bn_073eca953e":["bn","ঝুড়ি।"],"bn_b1742010f9":["bn","ঝড়।"],"bn_75d102a9a8":["bn","ইঁয়ো।"],"bn_eda650f202":["bn","ইঞ্জিন।"],"bn_f7b489b70f":["bn","ট।"],"bn_2c0b9efab2":["bn","টমেটো।"],"bn_730ce668c3":["bn","টিয়া।"],"bn_714076d256":["bn","ঠ।"],"bn_3b24b50751":["bn","ঠোঁট।"],"bn_0f1a833ddf":["bn","ঠেলাগাড়ি।"],"bn_57250a912c":["bn","ড।"],"bn_c26f47a02a":["bn","ডিম।"],"bn_32887b0a1d":["bn","ডাব।"],"bn_3550a14139":["bn","ঢ।"],"bn_59f0c595fd":["bn","ঢোল।"],"bn_59a2e3171e":["bn","মূর্ধন্য ণ।"],"bn_8aa0cf6416":["bn","হরিণ।"],"bn_4aba342e6b":["bn","ত।"],"bn_51a862c047":["bn","তরমুজ।"],"bn_3a083ab2ac":["bn","তারা।"],"bn_153e5b028e":["bn","থ।"],"bn_6645438550":["bn","থালা।"],"bn_d34e1d47e3":["bn","থলে।"],"bn_57a2d0ed9a":["bn","দ।"],"bn_04b8197a80":["bn","দাঁত।"],"bn_148a520932":["bn","দরজা।"],"bn_a4e09a9c02":["bn","ধ।"],"bn_1f47f09e9b":["bn","ধান।"],"bn_c0ef23b63f":["bn","ধনুক।"],"bn_d3fd0f724d":["bn","দন্ত্য ন।"],"bn_94f7de4360":["bn","নৌকা।"],"bn_f5f18c8fcf":["bn","নাক।"],"bn_d7eb6fa63b":["bn","প।"],"bn_00db186869":["bn","পাখি।"],"bn_96f0f563ad":["bn","প্রজাপতি।"],"bn_eb97e83289":["bn","ফ।"],"bn_e535124817":["bn","ফুল।"],"bn_a6f03e8de6":["bn","ফুটবল।"],"bn_2b3a98ee46":["bn","ব।"],"bn_b9fcb69b54":["bn","বই।"],"bn_19fc159db0":["bn","বাঘ।"],"bn_4177b37877":["bn","ভ।"],"bn_74148da25c":["bn","ভালুক।"],"bn_ecb18e4bc4":["bn","ভাত।"],"bn_4ffb7f759a":["bn","ম।"],"bn_f227b2705d":["bn","মাছ।"],"bn_c5268f605e":["bn","মুরগি।"],"bn_590b7cef22":["bn","অন্তঃস্থ য।"],"bn_a78d91e8ce":["bn","যানবাহন।"],"bn_49142a86a1":["bn","যন্ত্র।"],"bn_e9afd5d594":["bn","র।"],"bn_07e5374e8d":["bn","রকেট।"],"bn_98e20adac0":["bn","রংধনু।"],"bn_6ca52127a5":["bn","ল।"],"bn_d7172c1465":["bn","লেবু।"],"bn_388f137e6d":["bn","লবণ।"],"bn_068b4cc9d3":["bn","তালব্য শ।"],"bn_13ea8d2c65":["bn","শসা।"],"bn_cd56315cb9":["bn","শামুক।"],"bn_a1d4047f1c":["bn","মূর্ধন্য ষ।"],"bn_2ff490d79c":["bn","ষাঁড়।"],"bn_ce2bb8847f":["bn","দন্ত্য স।"],"bn_8138c01d97":["bn","সূর্য।"],"bn_d356b522ba":["bn","সিংহ।"],"bn_a211833259":["bn","হ।"],"bn_b6e51ff493":["bn","হাঁস।"],"bn_76cc273885":["bn","হাত।"],"bn_3bece24edb":["bn","ড-য় শূন্য ড়।"],"bn_214c19d20f":["bn","পাহাড়।"],"bn_cdb04e5e15":["bn","গাড়ি।"],"bn_b19274c0c7":["bn","ঢ-য় শূন্য ঢ়।"],"bn_59812fbdea":["bn","আষাঢ়।"],"bn_91402c3b3d":["bn","অন্তঃস্থ য়।"],"bn_10e5cdc4ec":["bn","ময়ূর।"],"bn_9688135cfd":["bn","চেয়ার।"],"bn_b676bcfe50":["bn","খণ্ড ত।"],"bn_43b6b56787":["bn","উৎসব।"],"bn_2c08342368":["bn","অনুস্বার।"],"bn_deeb889bad":["bn","রং।"],"bn_e02640ff83":["bn","বিসর্গ।"],"bn_628ad61408":["bn","দুঃখ।"],"bn_5c08b915f2":["bn","চন্দ্রবিন্দু।"],"bn_02141dd6a8":["bn","চাঁদ।"],"en_7a93280f3d":["en","A!"],"en_5db5ec602f":["en","A, for Apple!"],"bn_38abba3263":["bn","আপেল।"],"en_89c2a64987":["en","Apple."],"en_013b3d9119":["en","A, for Ant!"],"bn_7bcbebc33a":["bn","পিঁপড়া।"],"en_206048d492":["en","Ant."],"en_45fcc2279d":["en","B!"],"en_474b74dde7":["en","B, for Ball!"],"bn_ecebada5c9":["bn","বল।"],"en_c637525605":["en","Ball."],"en_a5871e00d1":["en","B, for Banana!"],"en_379fab2cd6":["en","Banana."],"en_9bce147872":["en","C."],"en_cda6966af3":["en","C, for Cat!"],"bn_d91d02abb5":["bn","বিড়াল।"],"en_09a1446169":["en","Cat."],"en_f4a5c88e55":["en","C, for Car!"],"en_ed3ceba0ed":["en","Car."],"en_d0904fd99a":["en","D."],"en_39827bb3a8":["en","D, for Dog!"],"bn_7ec7deb12d":["bn","কুকুর।"],"en_0407830945":["en","Dog."],"en_87368f9254":["en","D, for Duck!"],"en_bb2a78ab5b":["en","Duck."],"en_787c7e31d7":["en","E!"],"en_c99825a048":["en","E, for Elephant!"],"bn_0e226e2e05":["bn","হাতি।"],"en_f9fd56f87d":["en","Elephant."],"en_c20d690104":["en","E, for Egg!"],"en_19b20ae937":["en","Egg."],"en_e347164d8c":["en","F."],"en_07751bfe9d":["en","F, for Fish!"],"en_955dc4529f":["en","Fish."],"en_fd850b0ebd":["en","F, for Frog!"],"en_c74183520b":["en","Frog."],"en_6d8b3c0697":["en","G."],"en_d64a3f6da6":["en","G, for Grapes!"],"bn_22f2d43132":["bn","আঙুর।"],"en_beee2ff591":["en","Grapes."],"en_d206f4dfb7":["en","G, for Giraffe!"],"en_976ee9ff81":["en","Giraffe."],"en_42a2f2ea04":["en","H."],"en_ad5b20ac4e":["en","H, for Horse!"],"en_55702d1875":["en","Horse."],"en_e758f800a0":["en","H, for Hat!"],"bn_535e1e0783":["bn","টুপি।"],"en_99786673c4":["en","Hat."],"en_8dc94de72b":["en","I."],"en_c6e37e7551":["en","I, for Ice cream!"],"bn_e791c93fce":["bn","আইসক্রিম।"],"en_faf5dd8422":["en","Ice cream."],"en_4c26ae84c2":["en","I, for Ice!"],"bn_14b452ed48":["bn","বরফ।"],"en_4defd04e1c":["en","Ice."],"en_913cf8dd84":["en","J."],"en_b3f4776e34":["en","J, for Juice!"],"bn_422a05a094":["bn","জুস।"],"en_6560bf7473":["en","Juice."],"en_6ad53a484c":["en","J, for Jeep!"],"bn_2f4b07a559":["bn","জিপ গাড়ি।"],"en_da56816b9c":["en","Jeep."],"en_69d8e48787":["en","K!"],"en_c01fc5f53f":["en","K, for Kite!"],"bn_06076c155c":["bn","ঘুড়ি।"],"en_6894641367":["en","Kite."],"en_8e4ccbf551":["en","K, for Key!"],"bn_5d4c0bcae3":["bn","চাবি।"],"en_ef53cef775":["en","Key."],"en_ad406f40cf":["en","L!"],"en_c43ee5a849":["en","L, for Lion!"],"en_20296cfffe":["en","Lion."],"en_33d73c1177":["en","L, for Leaf!"],"bn_8a1288ac1d":["bn","পাতা।"],"en_a4b13b534f":["en","Leaf."],"en_0ae1285ce5":["en","M."],"en_263417ede6":["en","M, for Monkey!"],"bn_1e341879fd":["bn","বানর।"],"en_3113040308":["en","Monkey."],"en_3cb8015db9":["en","M, for Moon!"],"en_515054dd76":["en","Moon."],"en_2c45f80c65":["en","N."],"en_8d5554f459":["en","N, for Nose!"],"en_5081890b10":["en","Nose."],"en_7255a029e8":["en","N, for Nut!"],"bn_54228f3889":["bn","বাদাম।"],"en_4f3f81cf7f":["en","Nut."],"en_7a2507fa3d":["en","Oh."],"en_98d569ba6f":["en","O, for Orange!"],"bn_b66f03dbd0":["bn","কমলা।"],"en_445733d703":["en","Orange."],"en_b09da21d51":["en","O, for Owl!"],"bn_1c5e6aec63":["bn","পেঁচা।"],"en_0224184388":["en","Owl."],"en_b69137a4d7":["en","P."],"en_2509b1b7c9":["en","P, for Parrot!"],"bn_961c3f00df":["bn","টিয়া পাখি।"],"en_62bbc80885":["en","Parrot."],"en_fd52815390":["en","P, for Pizza!"],"bn_0683c37c5a":["bn","পিৎজা।"],"en_effc0ee079":["en","Pizza."],"en_12f31853fb":["en","Q."],"en_550aa979fc":["en","Q, for Queen!"],"bn_2a7d2b291a":["bn","রানি।"],"en_6021d88877":["en","Queen."],"en_65a96ecb06":["en","R!"],"en_73584c4d3d":["en","R, for Rabbit!"],"en_e7ac0b6e8e":["en","Rabbit."],"en_023f21b25c":["en","R, for Rainbow!"],"en_a12c48c2d1":["en","Rainbow."],"en_1efc59b0b9":["en","S!"],"en_5961b0acb2":["en","S, for Sun!"],"en_7653679b81":["en","Sun."],"en_defe84abca":["en","S, for Star!"],"en_cc43f4c458":["en","Star."],"en_9292a5e088":["en","T."],"en_b254c18673":["en","T, for Tiger!"],"en_9f5ce404c0":["en","Tiger."],"en_a4712bc7ed":["en","T, for Tree!"],"bn_b0c0f8591a":["bn","গাছ।"],"en_c0f291684b":["en","Tree."],"en_ba422aec1e":["en","U."],"en_b69b198888":["en","U, for Umbrella!"],"en_7e55e059d0":["en","Umbrella."],"en_977c9d6324":["en","U, for Unicorn!"],"bn_a12fd07aeb":["bn","ইউনিকর্ন।"],"en_595ba66210":["en","Unicorn."],"en_2a8f4d033f":["en","V."],"en_d08e49dc27":["en","V, for Violin!"],"bn_7ba6812588":["bn","বেহালা।"],"en_4548386cb7":["en","Violin."],"en_5aa2e0e65e":["en","V, for Volcano!"],"bn_df3f2cd225":["bn","আগ্নেয়গিরি।"],"en_0b5d03b511":["en","Volcano."],"en_09ff4f6721":["en","W."],"en_d2895f1307":["en","W, for Whale!"],"bn_874a989960":["bn","তিমি।"],"en_7b9c9eadd8":["en","Whale."],"en_dc2e6de1e6":["en","W, for Watch!"],"bn_33e334b40b":["bn","হাতঘড়ি।"],"en_ec940d8277":["en","Watch."],"en_3d2f9e254a":["en","X."],"en_cf5acb1deb":["en","X, in Fox!"],"bn_d310424d4d":["bn","শিয়াল।"],"en_7edbaa606e":["en","Fox."],"en_c96ae08533":["en","X, in Box!"],"bn_fe1b7c45af":["bn","বাক্স।"],"en_f511e530ae":["en","Box."],"en_92fcd05c47":["en","Y."],"en_6cfb0e7240":["en","Y, for Yo-yo!"],"bn_9e00721dfd":["bn","ইয়ো-ইয়ো।"],"en_d9d6d0b3bf":["en","Yo-yo."],"en_d400b547d4":["en","Z!"],"en_127ad3e370":["en","Z, for Zebra!"],"bn_6c28ca238a":["bn","জেব্রা।"],"en_a60dec3fc1":["en","Zebra."],"ar_960a63772b":["ar","أَلِف."],"ar_27fd4f0211":["ar","أَسَد."],"ar_98e1ad1c9f":["ar","أَرْنَب."],"ar_c24965d3ce":["ar","بَاء."],"ar_7c5f3e623e":["ar","بَطَّة."],"ar_48c0e10723":["ar","بَيْت."],"bn_5f27814405":["bn","ঘর।"],"ar_3fba1e9aa2":["ar","تَاء."],"ar_b9b9517acb":["ar","تُفَّاحَة."],"ar_d454ec662d":["ar","تَاج."],"bn_fdbacdbadd":["bn","মুকুট।"],"ar_8358693dd1":["ar","ثَاء."],"ar_b7f5410bdd":["ar","ثَعْلَب."],"ar_6261d09082":["ar","ثَلْج."],"ar_c0a755f5ef":["ar","جِيم."],"ar_18a56770d4":["ar","جَمَل."],"ar_80ff444787":["ar","جَزَر."],"ar_156c337866":["ar","حَاء."],"ar_9744ef0dbc":["ar","حِصَان."],"ar_2212253230":["ar","حَلِيب."],"bn_a1e6481d27":["bn","দুধ।"],"ar_d538c520ed":["ar","خَاء."],"ar_40f6258ee0":["ar","خَرُوف."],"bn_0190d98656":["bn","ভেড়া।"],"ar_11311ff932":["ar","خُبْز."],"bn_6873a5dc9e":["bn","রুটি।"],"ar_39dd53b757":["ar","دَال."],"ar_20f298f026":["ar","دُبّ."],"ar_f1411daf92":["ar","دَجَاجَة."],"ar_590a753a03":["ar","ذَال."],"ar_1796383033":["ar","ذِئْب."],"bn_3cd16ff720":["bn","নেকড়ে।"],"ar_7b2b369d7e":["ar","ذُرَة."],"bn_5e9885317b":["bn","ভুট্টা।"],"ar_8f123fa493":["ar","رَاء."],"ar_76f4b6565a":["ar","رَجُل."],"bn_320aa5a21a":["bn","পুরুষ মানুষ।"],"ar_1db96b77db":["ar","رَادْيُو."],"bn_89313e3118":["bn","রেডিও।"],"ar_7c8405800c":["ar","زَاي."],"ar_47da4862af":["ar","زَرَافَة."],"ar_f2844c2884":["ar","زَهْرَة."],"ar_88168af548":["ar","سِين."],"ar_191d3b9b05":["ar","سَمَكَة."],"ar_1a847cb62f":["ar","سَاعَة."],"ar_e4c5f20c1d":["ar","شِين."],"ar_2116bdbbd6":["ar","شَمْس."],"ar_eeb0952516":["ar","شَجَرَة."],"ar_75d76c256c":["ar","صَاد."],"ar_e342a1284b":["ar","صَقْر."],"bn_b003621644":["bn","বাজপাখি।"],"ar_86365849ba":["ar","صَارُوخ."],"ar_cd88da6891":["ar","ضَاد."],"ar_02dad5c836":["ar","ضِفْدَع."],"ar_aa1e8e8958":["ar","طَاء."],"ar_4889a8cc16":["ar","طَائِرَة."],"ar_8604a79668":["ar","طَمَاطِم."],"ar_aab7ef75cb":["ar","ظَاء."],"ar_7c67e2b972":["ar","ظَرْف."],"bn_e60479456d":["bn","খাম।"],"ar_52108e4644":["ar","ظُفْر."],"bn_1556bb18eb":["bn","নখ।"],"ar_394ee90f73":["ar","عَيْن."],"bn_c47de9fdf1":["bn","চোখ।"],"ar_a07db104db":["ar","عِنَب."],"ar_9ecc705002":["ar","غَيْن."],"ar_e18f15576b":["ar","غَزَال."],"ar_5e5c8f595b":["ar","غَيْمَة."],"bn_195a3413e7":["bn","মেঘ।"],"ar_f317c54e30":["ar","فَاء."],"ar_c2423fe06b":["ar","فِيل."],"ar_8b6fee9b16":["ar","فَرَاشَة."],"ar_53456b8f91":["ar","قَاف."],"ar_b2f5e6d5a0":["ar","قَمَر."],"ar_775b613b17":["ar","قِطَّة."],"ar_0601160d96":["ar","كَاف."],"ar_f600c8af54":["ar","كَلْب."],"ar_8b72e07539":["ar","كُرَة."],"ar_03c166c56c":["ar","لَام."],"ar_041b50a144":["ar","لَيْمُون."],"ar_f169cb4a79":["ar","لِسَان."],"bn_42c9e8a5d3":["bn","জিহ্বা।"],"ar_677ceae264":["ar","مِيم."],"ar_a709653aa8":["ar","مَوْز."],"ar_1568255e27":["ar","مِفْتَاح."],"ar_d1a077e14b":["ar","نُون."],"ar_2dcb98a459":["ar","نَحْلَة."],"bn_136b316db2":["bn","মৌমাছি।"],"ar_b962cf794e":["ar","نَجْمَة."],"ar_5393da2c02":["ar","هَاء."],"ar_7f63bebd5f":["ar","هَدِيَّة."],"bn_2b552b706a":["bn","উপহার।"],"ar_91ec8c1978":["ar","هَاتِف."],"bn_ecc0642c89":["bn","ফোন।"],"ar_0f50fc7096":["ar","وَاو."],"ar_d58c90f874":["ar","وَرْدَة."],"bn_a1b635c9e5":["bn","গোলাপ।"],"ar_0eb1cc556f":["ar","وَلَد."],"bn_2457e1a485":["bn","ছেলে।"],"ar_aa6aa573ff":["ar","يَاء."],"ar_d40e450f95":["ar","يَد."],"ar_a3e09eedea":["ar","يَمَامَة."],"bn_e2b21aee62":["bn","ঘুঘু পাখি।"],"bn_6dd5ebbb19":["bn","দিয়ে কোনটা হয়?"],"bn_c2acbf6fd4":["bn","কোনটা? খুঁজে বের করো তো!"],"bn_45e4beae07":["bn","দারুণ! একদম ঠিক!"],"bn_76b9859eb8":["bn","শাবাশ! খুব ভালো!"],"bn_5b150521f0":["bn","বাহ! তুমি তো অনেক বুদ্ধিমান!"],"bn_664df17a5b":["bn","ঠিক হয়েছে! হাততালি!"],"bn_5e27ad255c":["bn","চমৎকার! তুমি পারো!"],"bn_e3d5ff1897":["bn","উঁহু, হয়নি। আবার চেষ্টা করো!"],"bn_489227577e":["bn","আরেকবার দেখো তো!"],"bn_4400521c14":["bn","উঁহু! আরেকবার চেষ্টা করো, তুমি পারবে!"],"bn_eb4c3a7872":["bn","চলো, খেলতে খেলতে শিখি!"],"bn_2cc3895869":["bn","কোনটা শিখবে? বাংলা, ইংরেজি, নাকি আরবি?"],"bn_d3a163012a":["bn","বাংলা"],"bn_e525dd788f":["bn","ইংরেজি"],"bn_a18c9e99f6":["bn","আরবি"],"bn_18661226cb":["bn","শিখি"],"bn_8b6c5e1a99":["bn","পরীক্ষা খেলা"],"bn_4a174530b2":["bn","লিখি"],"bn_c29dbb5a64":["bn","স্বরবর্ণ"],"bn_803c034fd2":["bn","ব্যঞ্জনবর্ণ"],"bn_ba4f292f5f":["bn","খেলা শেষ! তুমি অনেক ভালো খেলেছ! এই নাও তোমার তারা!"],"bn_c7ed0e7e01":["bn","আঙুল দিয়ে অক্ষরের উপর লেখো!"],"bn_c0c7aea9a9":["bn","বাহ! কী সুন্দর লিখেছ!"],"bn_efb309477a":["bn","মানে"],"ar_8508ba0fff":["ar","هَمْزَة."],"ar_5a820ae5ee":["ar","مَاء."],"ar_f9be7505df":["ar","سَمَاء."],"bn_d7585ba821":["bn","পানি।"],"bn_e273c1397d":["bn","আকাশ।"]};
+const SS = window.speechSynthesis || null;
+let VO = {bn: null, en: null, ar: null};
+function pickVoices() {
+  const vs = SS ? SS.getVoices() : [];
+  const best = (pre, prefs) => {
+    const c = vs.filter(v => (v.lang || "").replace("_", "-").toLowerCase().startsWith(pre));
+    const sc = v => { const s = (v.lang + " " + v.name).toLowerCase(); return prefs.reduce((n, p, i) => n + (s.includes(p) ? 10 - i : 0), 0) + (v.localService ? 0 : 1); };
+    c.sort((a, b) => sc(b) - sc(a)); return c[0] || null;
+  };
+  VO = {bn: best("bn", ["bn-bd", "google", "female"]), en: best("en", ["en-us", "google", "female", "samantha", "zira"]), ar: best("ar", ["ar-sa", "google", "female"])};
+  if (!$("sheet").classList.contains("hide")) renderVoices();
+}
+if (SS) { pickVoices(); SS.onvoiceschanged = pickVoices; }
+const usePhone = l => false; /* recorded human voices are used everywhere */
+function speak(text, l, my) {
+  return new Promise(res => {
+    const u = new SpeechSynthesisUtterance(text.replace(/[।]/g, ".")), v = VO[l];
+    u.voice = v; u.lang = v.lang; u.rate = l === "ar" ? .8 : l === "en" ? .85 : .9; u.pitch = 1.1;
+    let done = false; const fin = () => { if (!done) { done = true; clearTimeout(tm); res(); } };
+    const tm = setTimeout(fin, 2500 + text.length * 180);
+    u.onend = fin; u.onerror = fin; live.push({stop: () => fin()});
+    if (my === token) SS.speak(u); else fin();
+  });
+}
+function stop() { token++; live.forEach(s => { try { s.stop(); } catch (e) {} }); live = []; if (SS) SS.cancel(); }
+async function say(keys, gap = 0.25) {
+  stop(); const my = token;
+  keys = keys.filter(Boolean);
+  keys.forEach(k => { if (!usePhone(TX[k][0])) load(k); });
+  if (SS) await new Promise(r => setTimeout(r, 60));
+  for (const k of keys) {
+    if (my !== token) return false;
+    const [l, text] = TX[k];
+    if (usePhone(l)) await speak(text, l, my);
+    else {
+      let b; try { b = await load(k); } catch (e) { continue; }
+      if (my !== token) return false;
+      await new Promise(res => {
+        const s = AC.createBufferSource(); s.buffer = b; s.connect(AC.destination);
+        s.onended = res; live.push(s); s.start();
+      });
+    }
+    if (my !== token) return false;
+    await new Promise(r => setTimeout(r, gap * 1000));
+  }
+  return my === token;
+}
+/* parent settings */
+const LN = {bn: "বাংলা", en: "ইংরেজি", ar: "আরবি"};
+const SAMPLE = {bn: () => D.bn.vowels[0].w[0].a, en: () => D.en[0].w[0].a, ar: () => D.ar[0].w[0].a};
+function renderVoices() {
+  document.querySelectorAll("#vopt button").forEach(b => b.classList.toggle("on", (S.voice || "phone") === b.dataset.v));
+  $("vlist").innerHTML = ["bn", "en", "ar"].map(l => {
+    const v = VO[l], ph = S.voice !== "app";
+    const st = !ph ? "🤖 অ্যাপের কণ্ঠ" : v ? "✅ " + esc(v.name) : "⚠️ ফোনে নেই, তাই অ্যাপের কণ্ঠ চলবে";
+    return `<div class="vrow"><div><b>${LN[l]}</b><small>${st}</small></div><button data-l="${l}" aria-label="শুনে দেখি">🔊</button></div>`;
+  }).join("");
+  $("vlist").querySelectorAll("button").forEach(b => b.onclick = () => say([SAMPLE[b.dataset.l]()]));
+  const miss = ["bn", "en", "ar"].filter(l => !VO[l]);
+  $("vhint").innerHTML = !SS ? "এই ব্রাউজারে ফোনের কণ্ঠ চলে না, তাই অ্যাপের কণ্ঠ চলবে। Android-এ Chrome দিয়ে খুলুন।"
+    : miss.length ? `ফোনে ${miss.map(l => LN[l]).join(", ")} কণ্ঠ পাওয়া যায়নি। Android-এ: Settings → Text-to-speech → Google Speech Services → ⚙️ → Install voice data → ${miss.map(l => LN[l]).join(", ")} ডাউনলোড করুন। তারপর অ্যাপটা আবার খুলুন।`
+    : "সব ভাষার ফোনের কণ্ঠ পাওয়া গেছে। প্রথমবার শুনতে ইন্টারনেট লাগতে পারে।";
+}
+$("setbtn").onclick = () => { blip(); pickVoices(); $("sheet").classList.remove("hide"); renderVoices(); };
+document.querySelectorAll("#vopt button").forEach(b => b.onclick = () => { S.voice = b.dataset.v; save(); renderVoices(); });
+$("vclose").onclick = () => { stop(); $("sheet").classList.add("hide"); };
+const P = k => D.phr[k];
+function tone(f1, f2, t0, dur, type = "sine", vol = .25) {
+  const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + t0;
+  o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur + .05);
+}
+function claps(n = 14) {
+  const len = AC.sampleRate * .12, nb = AC.createBuffer(1, len, AC.sampleRate), d = nb.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 6);
+  for (let i = 0; i < n; i++) {
+    const t = AC.currentTime + i * .09 + Math.random() * .05;
+    for (let p = 0; p < 3; p++) {
+      const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+      s.buffer = nb; f.type = "bandpass"; f.frequency.value = 900 + Math.random() * 1400; f.Q.value = .8;
+      g.gain.value = .5 + Math.random() * .4; s.connect(f).connect(g).connect(AC.destination); s.start(t + p * .012);
+    }
+  }
+}
+const chime = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, i * .09, .35, "triangle", .2));
+const boing = () => { tone(380, 140, 0, .35, "sine", .3); tone(300, 120, .15, .3, "sine", .2); };
+const blip = () => tone(660, 990, 0, .08, "square", .06);
+
+/* ---------- fx ---------- */
+function confetti(n = 40) {
+  const fx = $("fx"), bits = ["⭐","🎉","🌟","🎈","💖","✨"];
+  for (let i = 0; i < n; i++) {
+    const e = document.createElement("div"); e.className = "cf";
+    e.textContent = Math.random() < .5 ? bits[rnd(bits.length)] : "●";
+    e.style.color = COLORS[rnd(COLORS.length)]; e.style.left = Math.random() * 100 + "vw";
+    e.style.animationDuration = 1.4 + Math.random() * 1.4 + "s"; e.style.animationDelay = Math.random() * .4 + "s";
+    fx.appendChild(e); setTimeout(() => e.remove(), 3400);
+  }
+}
+function cheer(ch) { const e = document.createElement("div"); e.className = "cheer"; e.textContent = ch; document.body.appendChild(e); setTimeout(() => e.remove(), 1300); }
+
+/* ---------- navigation ---------- */
+let lang = "bn", sec = "vowels", screen = "home", mode = "learn", cur = 0;
+const list = () => lang === "bn" ? D.bn[sec] : D[lang];
+const lid = (L) => lang + ":" + L.c;
+const fcls = () => lang === "ar" ? "ar-f" : lang === "en" ? "en-f" : "";
+const titles = {bn: "বাংলা", en: "English", ar: "আরবি"};
+function show(s) {
+  screen = s;
+  ["home","modes","learn","letter","quiz","trace","draw"].forEach(x => $("s-" + x).classList.toggle("hide", x !== s));
+  
+  document.documentElement.style.setProperty("--c", LCOL[lang]);
+  const t = {home: "খেলি আর শিখি", modes: titles[lang], learn: titles[lang] + " · শিখি", letter: titles[lang] + " · শিখি", quiz: "🎯 পরীক্ষা খেলা", trace: "✏️ লিখি", draw: "🎨 আঁকি"};
+  $("ttl").textContent = t[s]; $("back").style.visibility = s === "home" ? "hidden" : "visible";
+  window.scrollTo(0, 0);
+}
+$("back").onclick = () => {
+  blip(); stop();
+  if (screen === "letter") return openLearn(); if (screen === "modes" || screen === "draw") return show("home");
+  if (screen === "home") return; show("modes");
+};
+window.appBack = () => {
+  if ($("start")) return false;
+  if (!$("sheet").classList.contains("hide")) { $("sheet").classList.add("hide"); return true; }
+  if (screen === "home") return false;
+  $("back").onclick(); return true;
+};
+$("go").onclick = () => { AC.resume(); $("start").remove(); show("home"); say([P("welcome"), P("pick_lang")]); };
+document.querySelectorAll(".lang[data-lang]").forEach(b => b.onclick = () => {
+  lang = b.dataset.lang; sec = "vowels"; cur = 0; pack(lang); blip(); say([P("lang_" + lang)]); show("modes");
+});
+document.querySelectorAll(".mode").forEach(b => b.onclick = () => {
+  mode = b.dataset.mode; blip(); say([P("mode_" + mode)]);
+  ({learn: openLearn, quiz: startQuiz, trace: openTrace})[mode]();
+});
+function tabs(el, onPick) {
+  if (lang !== "bn") { el.innerHTML = ""; return; }
+  el.innerHTML = [["vowels","স্বরবর্ণ"],["cons","ব্যঞ্জনবর্ণ"]].map(([k, t]) => `<button class="tab ${k === sec ? "on" : ""}" data-s="${k}">${t}</button>`).join("");
+  el.querySelectorAll(".tab").forEach(b => b.onclick = () => { sec = b.dataset.s; blip(); say([P(sec === "vowels" ? "sec_vowel" : "sec_cons")]); onPick(); });
+}
+
+/* ---------- learn ---------- */
+function openLearn() {
+  show("learn"); tabs($("learnTabs"), openLearn);
+  const only = S.lmode !== "words";
+  document.querySelectorAll("#lm button").forEach(b => b.classList.toggle("on", b.dataset.m === (only ? "letters" : "words")));
+  const g = $("grid"); g.className = "grid " + (lang === "ar" ? "rtl " : "") + (only ? "only" : "");
+  g.innerHTML = list().map((L, i) => `<button class="tile ${fcls()}" data-i="${i}" style="background:${COLORS[i % COLORS.length]}">${esc(L.c)}${S.got[lid(L)] ? '<span class="st">⭐</span>' : ""}</button>`).join("");
+  g.querySelectorAll(".tile").forEach(b => b.onclick = () => {
+    cur = +b.dataset.i;
+    if (!only) return openLetter();
+    b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); say([list()[cur].a]);
+  });
+}
+document.querySelectorAll("#lm button").forEach(b => b.onclick = () => { S.lmode = b.dataset.m; save(); blip(); openLearn(); });
+function markWord(w, L) {
+  const t = w.t;
+  if (lang === "ar") return esc(t);
+  if (lang === "en") { const i = L.c === "X" ? t.toLowerCase().indexOf("x") : 0; return esc(t.slice(0, i)) + `<span class="hl">${esc(t[i])}</span>` + esc(t.slice(i + 1)); }
+  const i = t.indexOf(L.c); if (i < 0) return esc(t);
+  return esc(t.slice(0, i)) + `<span class="hl">${esc(L.c)}</span>` + esc(t.slice(i + L.c.length));
+}
+const wordKeys = w => lang === "bn" ? [w.a] : [w.a, P("meaning"), w.ma];
+function openLetter() {
+  const arr = list(), L = arr[cur]; show("letter");
+  const gl = $("glyph"); gl.style.background = COLORS[cur % COLORS.length];
+  $("gch").className = fcls(); $("gch").textContent = L.c;
+  $("lname").textContent = lang === "bn" ? L.n : L.n + (lang === "ar" ? " (আরবি হরফ)" : " (ইংরেজি অক্ষর)");
+  $("words").innerHTML = L.w.map((w, j) => `<button class="word" data-j="${j}"><span class="e">${w.e}</span><span class="t ${fcls()}">${markWord(w, L)}</span>${w.m ? `<span class="m mean">${w.p ? esc(w.p) : esc(w.t)} মানে <b>${esc(w.m)}</b></span>` : ""}</button>`).join("");
+  $("words").querySelectorAll(".word").forEach(b => b.onclick = () => {
+    const w = L.w[+b.dataset.j]; b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); say(wordKeys(w));
+  });
+  gl.onclick = () => { gl.classList.remove("pop"); void gl.offsetWidth; gl.classList.add("pop"); say([L.a]); };
+  gl.classList.remove("pop"); void gl.offsetWidth; gl.classList.add("pop");
+  say([L.a, ...L.w.flatMap(wordKeys)], .45);
+  $("prev").style.visibility = cur > 0 ? "visible" : "hidden";
+  $("next").style.visibility = cur < arr.length - 1 ? "visible" : "hidden";
+}
+$("prev").onclick = () => { if (cur > 0) { cur--; blip(); openLetter(); } };
+$("next").onclick = () => { if (cur < list().length - 1) { cur++; blip(); openLetter(); } };
+
+/* ---------- quiz ---------- */
+const QN = 10;
+let Q = null;
+const norm = s => s.normalize("NFC").replace(/[ً-ْ]/g, "").replace(/^[أإآ]/, "ا");
+function firstOf(t) { if (lang === "en") return t[0].toUpperCase(); if (lang === "ar") return norm(t)[0]; return t.normalize("NFC")[0]; }
+function startQuiz() {
+  show("quiz"); tabs($("quizTabs"), startQuiz);
+  document.querySelectorAll("#lvl button").forEach(b => b.classList.toggle("on", +b.dataset.n === S.lvl));
+  Q = {i: 0, score: 0, res: [], last: -1};
+  $("qend").classList.add("hide"); $("qbox").classList.remove("hide");
+  nextQ();
+}
+document.querySelectorAll("#lvl button").forEach(b => b.onclick = () => { S.lvl = +b.dataset.n; save(); blip(); startQuiz(); });
+function bar() { $("qbar").innerHTML = Array.from({length: QN}, (_, i) => i < Q.res.length ? (Q.res[i] ? "⭐" : "🔵") : "⚪").join(""); }
+function nextQ() {
+  bar();
+  if (Q.i >= QN) return endQuiz();
+  const arr = list(); let t; do { t = rnd(arr.length); } while (arr.length > 1 && t === Q.last); Q.last = t;
+  const L = arr[t], n = Math.min(S.lvl, arr.length), pics = L.w.filter(w => w.s);
+  Q.tries = 0; Q.cur = L;
+  const ask = $("ask"), opts = $("opts"); opts.className = "opts" + (n === 3 ? " n3" : "");
+  if (pics.length && Math.random() < .55) {
+    const right = pics[rnd(pics.length)], c0 = firstOf(right.t);
+    const pool = shuffle(arr.filter(x => x !== L).flatMap(x => x.w)).filter(w => firstOf(w.t) !== c0 && w.e !== right.e);
+    const seen = new Set([right.e]), picks = [];
+    for (const w of pool) { if (picks.length >= n - 1) break; if (!seen.has(w.e)) { seen.add(w.e); picks.push(w); } }
+    const all = shuffle([right, ...picks]);
+    Q.prompt = [L.a, P("q_starts")];
+    ask.innerHTML = `<div class="glyph ${fcls()}" style="background:${COLORS[t % COLORS.length]}">${esc(L.c)}</div><button class="say" aria-label="আবার শুনি">🔊</button>`;
+    opts.innerHTML = all.map(w => `<button class="opt pic" data-ok="${w === right ? 1 : 0}"><span class="e">${w.e}</span><span class="lb ${fcls()}">${esc(w.t)}</span></button>`).join("");
+    Q.after = wordKeys(right);
+  } else {
+    const others = shuffle(arr.filter(x => x !== L)).slice(0, n - 1), all = shuffle([L, ...others]);
+    Q.prompt = [L.a, P("q_find")];
+    ask.innerHTML = `<button class="say" aria-label="আবার শুনি">🔊</button>`;
+    opts.innerHTML = all.map(x => `<button class="opt ${fcls()}" data-ok="${x === L ? 1 : 0}" style="color:${COLORS[arr.indexOf(x) % COLORS.length]}">${esc(x.c)}</button>`).join("");
+    Q.after = [L.a];
+  }
+  ask.querySelector(".say").onclick = () => say(Q.prompt);
+  opts.querySelectorAll(".opt").forEach(b => b.onclick = () => answer(b));
+  Q.busy = false; say(Q.prompt);
+}
+async function answer(b) {
+  if (Q.busy || b.classList.contains("no")) return;
+  if (b.dataset.ok === "1") {
+    Q.busy = true; b.classList.add("ok");
+    const first = Q.tries === 0; Q.res.push(first); if (first) { Q.score++; addStar(lid(Q.cur)); }
+    claps(); chime(); confetti(); cheer(["👏","🎉","🌟","🥳"][rnd(4)]);
+    await say([P("ok" + (1 + rnd(5))), ...Q.after], .35);
+    await new Promise(r => setTimeout(r, 400));
+    if (screen !== "quiz") return;
+    Q.i++; nextQ();
+  } else {
+    Q.tries++; b.classList.add("no"); boing(); say([P("no" + (1 + rnd(3)))]);
+  }
+}
+function endQuiz() {
+  $("qbox").classList.add("hide"); $("qend").classList.remove("hide");
+  $("qscore").textContent = `${bnNum(QN)}টার মধ্যে ${bnNum(Q.score)}টা প্রথমবারেই ঠিক!`;
+  $("qrow").textContent = "⭐".repeat(Math.max(1, Q.score));
+  claps(24); chime(); confetti(70); say([P("done")]);
+}
+$("again").onclick = () => { blip(); startQuiz(); };
+$("qhome").onclick = () => { blip(); stop(); show("home"); };
+
+/* ---------- trace ---------- */
+const bg = $("bg"), ink = $("ink"), bx = bg.getContext("2d"), ix = ink.getContext("2d");
+let drawing = false, hue = 0, inkLen = 0, lastP = null;
+function sizeCanvas() {
+  const r = $("pad").getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  [bg, ink].forEach(c => { c.width = r.width * dpr; c.height = r.height * dpr; });
+  bx.setTransform(dpr, 0, 0, dpr, 0, 0); ix.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return r;
+}
+async function drawGuide() {
+  const L = list()[cur], r = sizeCanvas();
+  const fam = lang === "ar" ? "Baloo Bhaijaan 2" : lang === "en" ? "Baloo 2" : "Baloo Da 2";
+  const txt = lang === "en" ? L.c : L.c;
+  try { await document.fonts.load(`800 100px "${fam}"`, txt); } catch (e) {}
+  bx.clearRect(0, 0, r.width, r.height);
+  bx.fillStyle = "#fff"; bx.fillRect(0, 0, r.width, r.height);
+  let size = r.width * .78; bx.font = `800 ${size}px "${fam}", sans-serif`;
+  const m = bx.measureText(txt); if (m.width > r.width * .8) { size *= r.width * .8 / m.width; bx.font = `800 ${size}px "${fam}", sans-serif`; }
+  bx.textAlign = "center"; bx.textBaseline = "middle";
+  bx.fillStyle = "#ece6f5"; bx.fillText(txt, r.width / 2, r.height * .54);
+  bx.setLineDash([10, 12]); bx.lineWidth = 3; bx.strokeStyle = "#b9a9d6"; bx.strokeText(txt, r.width / 2, r.height * .54); bx.setLineDash([]);
+  ix.clearRect(0, 0, r.width, r.height); inkLen = 0;
+}
+function openTrace() {
+  show("trace"); tabs($("traceTabs"), () => { cur = 0; openTrace(); });
+  if (cur >= list().length) cur = 0;
+  const st = $("strip"); st.className = "strip " + (lang === "ar" ? "rtl" : "");
+  st.innerHTML = list().map((L, i) => `<button class="${fcls()} ${i === cur ? "on" : ""}" data-i="${i}" style="${i === cur ? "background:" + COLORS[i % COLORS.length] : ""}">${esc(L.c)}</button>`).join("");
+  st.querySelectorAll("button").forEach(b => b.onclick = () => { cur = +b.dataset.i; blip(); openTrace(); });
+  const on = st.querySelector(".on"); if (on) on.scrollIntoView({inline: "center", block: "nearest"});
+  requestAnimationFrame(drawGuide);
+  say([list()[cur].a, P("trace_hint")]);
+}
+function pt(e) { const r = ink.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; }
+ink.addEventListener("pointerdown", e => { drawing = true; lastP = pt(e); hue = (hue + 47) % 360; ink.setPointerCapture(e.pointerId); });
+ink.addEventListener("pointermove", e => {
+  if (!drawing) return; const p = pt(e);
+  ix.strokeStyle = `hsl(${hue} 90% 55%)`; ix.lineWidth = Math.max(16, ink.clientWidth / 22); ix.lineCap = ix.lineJoin = "round";
+  ix.beginPath(); ix.moveTo(lastP.x, lastP.y); ix.lineTo(p.x, p.y); ix.stroke();
+  inkLen += Math.hypot(p.x - lastP.x, p.y - lastP.y); lastP = p;
+});
+["pointerup","pointercancel","pointerleave"].forEach(ev => ink.addEventListener(ev, () => drawing = false));
+$("tclear").onclick = () => { blip(); ix.clearRect(0, 0, ink.width, ink.height); inkLen = 0; };
+$("tsay").onclick = () => say([list()[cur].a]);
+$("tdone").onclick = async () => {
+  if (inkLen < 60) { boing(); say([P("trace_hint")]); return; }
+  addStar(); claps(); chime(); confetti(); cheer("🌟");
+  const ok = await say([P("trace_ok")]);
+  if (ok && screen === "trace" && cur < list().length - 1) { cur++; openTrace(); }
+};
+let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (screen === "trace") drawGuide(); }, 200); });
+/* ---------- drawing: trace, colour, connect the dots ---------- */
+const DR = [{"id": "apple", "bn": "আপেল", "e": "🍎", "k": ["bn_38abba3263", "en_5db5ec602f"], "r": [["M100 62 C 70 40, 30 55, 32 100 C 34 150, 70 182, 100 168 C 130 182, 166 150, 168 100 C 170 55, 130 40, 100 62 Z", "#ef4444"], ["M97 64 L 93 28 L 104 28 L 104 64 Z", "#7c4a1e"], ["M104 44 C 120 22, 145 24, 152 34 C 136 50, 118 52, 104 44 Z", "#22c55e"]], "o": "M100 62 C 70 40, 30 55, 32 100 C 34 150, 70 182, 100 168 C 130 182, 166 150, 168 100 C 170 55, 130 40, 100 62 Z"}, {"id": "banana", "bn": "কলা", "e": "🍌", "k": ["bn_367ae459e2", "en_a5871e00d1"], "r": [["M44 58 C 52 142, 122 178, 172 132 C 177 125, 173 117, 165 120 C 120 146, 78 120, 62 54 Z", "#facc15"], ["M44 58 L 62 54 L 58 40 L 44 42 Z", "#7c4a1e"]], "o": "M44 42 L58 40 L62 54 C 78 120, 120 146, 165 120 C 173 117, 177 125, 172 132 C 122 178, 52 142, 44 58 Z"}, {"id": "flower", "bn": "ফুল", "e": "🌸", "k": ["bn_e535124817"], "r": [["M96 108 L104 108 L104 188 L96 188 Z", "#16a34a"], ["M104 150 C 125 130, 150 135, 156 145 C 140 160, 120 163, 104 158 Z", "#22c55e"], ["M76.0 46.0 a24 24 0 1 0 48 0 a24 24 0 1 0 -48 0 Z", "#f472b6"], ["M108.30000000000001 69.5 a24 24 0 1 0 48 0 a24 24 0 1 0 -48 0 Z", "#f472b6"], ["M96.0 107.5 a24 24 0 1 0 48 0 a24 24 0 1 0 -48 0 Z", "#f472b6"], ["M56.0 107.5 a24 24 0 1 0 48 0 a24 24 0 1 0 -48 0 Z", "#f472b6"], ["M43.7 69.5 a24 24 0 1 0 48 0 a24 24 0 1 0 -48 0 Z", "#f472b6"], ["M80 80 a20 20 0 1 0 40 0 a20 20 0 1 0 -40 0 Z", "#facc15"]], "o": "M100.0 18.0 L120.0 52.5 L159.0 60.8 L132.3 90.5 L136.4 130.2 L100.0 114.0 L63.6 130.2 L67.7 90.5 L41.0 60.8 L80.0 52.5 Z"}, {"id": "star", "bn": "তারা", "e": "⭐", "k": ["bn_3a083ab2ac", "en_defe84abca"], "r": [["M100.0 20.0 L122.3 77.3 L183.7 80.8 L136.1 119.7 L151.7 179.2 L100.0 146.0 L48.3 179.2 L63.9 119.7 L16.3 80.8 L77.7 77.3 Z", "#fbbf24"], ["M78 108 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z", "#3b2f4a"], ["M110 108 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z", "#3b2f4a"]], "o": "M100.0 20.0 L122.3 77.3 L183.7 80.8 L136.1 119.7 L151.7 179.2 L100.0 146.0 L48.3 179.2 L63.9 119.7 L16.3 80.8 L77.7 77.3 Z"}, {"id": "moon", "bn": "চাঁদ", "e": "🌙", "k": ["bn_02141dd6a8", "en_3cb8015db9"], "r": [["M128 28 C 68 30, 38 82, 50 132 C 62 178, 124 192, 164 158 C 112 168, 80 130, 86 94 C 90 60, 108 40, 128 28 Z", "#fde68a"], ["M150.0 52.0 L154.7 63.5 L167.1 64.4 L157.6 72.5 L160.6 84.6 L150.0 78.0 L139.4 84.6 L142.4 72.5 L132.9 64.4 L145.3 63.5 Z", "#facc15"]], "o": "M128 28 C 68 30, 38 82, 50 132 C 62 178, 124 192, 164 158 C 112 168, 80 130, 86 94 C 90 60, 108 40, 128 28 Z"}, {"id": "sun", "bn": "সূর্য", "e": "☀️", "k": ["bn_8138c01d97", "en_5961b0acb2"], "r": [["M100.0 8.0 L122.2 46.4 L165.1 34.9 L153.6 77.8 L192.0 100.0 L153.6 122.2 L165.1 165.1 L122.2 153.6 L100.0 192.0 L77.8 153.6 L34.9 165.1 L46.4 122.2 L8.0 100.0 L46.4 77.8 L34.9 34.9 L77.8 46.4 Z", "#f97316"], ["M54 100 a46 46 0 1 0 92 0 a46 46 0 1 0 -92 0 Z", "#fbbf24"]], "o": "M100.0 8.0 L122.2 46.4 L165.1 34.9 L153.6 77.8 L192.0 100.0 L153.6 122.2 L165.1 165.1 L122.2 153.6 L100.0 192.0 L77.8 153.6 L34.9 165.1 L46.4 122.2 L8.0 100.0 L46.4 77.8 L34.9 34.9 L77.8 46.4 Z"}, {"id": "fish", "bn": "মাছ", "e": "🐟", "k": ["bn_f227b2705d", "en_07751bfe9d"], "r": [["M148 100 L 186 68 L 180 100 L 186 132 Z", "#0284c7"], ["M36 100 C 58 52, 130 52, 152 100 C 130 148, 58 148, 36 100 Z", "#38bdf8"], ["M86 66 C 96 44, 120 48, 122 64 Z", "#0ea5e9"], ["M58 92 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z", "#1e293b"]], "o": "M36 100 C 58 52, 130 52, 152 100 L186 68 L180 100 L186 132 L152 100 C 130 148, 58 148, 36 100 Z"}, {"id": "butterfly", "bn": "প্রজাপতি", "e": "🦋", "k": ["bn_96f0f563ad"], "r": [["M98 100 C 60 40, 20 50, 30 90 C 35 110, 70 110, 98 100 Z", "#f472b6"], ["M 102 100 C 140 40 180 50 170 90 C 165 110 130 110 102 100 Z", "#f472b6"], ["M98 104 C 70 110, 40 140, 60 165 C 80 175, 95 140, 98 104 Z", "#a78bfa"], ["M 102 104 C 130 110 160 140 140 165 C 120 175 105 140 102 104 Z", "#a78bfa"], ["M94 72 C 94 60, 106 60, 106 72 L106 150 C106 160, 94 160, 94 150 Z", "#3f3f46"]], "o": "M100 98 C 60 40, 20 50, 30 90 C 35 110, 60 112, 72 114 C 46 134, 46 165, 62 166 C 82 175, 95 140, 100 112 C 105 140, 118 175, 138 166 C 154 165, 154 134, 128 114 C 140 112, 165 110, 170 90 C 180 50, 140 40, 100 98 Z"}, {"id": "tree", "bn": "গাছ", "e": "🌳", "k": ["bn_b0c0f8591a", "en_a4712bc7ed"], "r": [["M88 122 L112 122 L118 188 L82 188 Z", "#92400e"], ["M60 128 C 28 128, 24 86, 50 76 C 44 44, 80 28, 100 40 C 122 24, 162 40, 152 72 C 180 82, 174 128, 140 128 Z", "#22c55e"], ["M64 96 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z", "#ef4444"], ["M110 70 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z", "#ef4444"], ["M128 106 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z", "#ef4444"]], "o": "M60 128 C 28 128, 24 86, 50 76 C 44 44, 80 28, 100 40 C 122 24, 162 40, 152 72 C 180 82, 174 128, 140 128 L112 128 L118 188 L82 188 L88 128 Z"}, {"id": "duck", "bn": "হাঁস", "e": "🦆", "k": ["bn_b6e51ff493", "en_87368f9254"], "r": [["M38 122 C 38 96, 70 90, 96 102 C 100 72, 116 50, 140 54 C 166 58, 170 96, 146 110 C 176 116, 170 168, 120 170 L 76 170 C 50 170, 38 146, 38 122 Z", "#fde047"], ["M160 76 C 176 72, 194 78, 192 86 C 182 93, 168 93, 160 88 Z", "#f97316"], ["M68 126 C 84 110, 116 112, 126 132 C 110 147, 84 147, 68 126 Z", "#facc15"], ["M140 74 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z", "#1e293b"]], "o": "M38 122 C 38 96, 70 90, 96 102 C 100 72, 116 50, 140 54 C 156 56, 166 68, 164 78 L192 84 L162 92 C 160 100, 154 106, 146 110 C 176 116, 170 168, 120 170 L 76 170 C 50 170, 38 146, 38 122 Z"}, {"id": "ball", "bn": "বল", "e": "⚽", "k": ["bn_ecebada5c9", "en_474b74dde7"], "r": [["M24 100 a76 76 0 1 0 152 0 a76 76 0 1 0 -152 0 Z", "#ef4444"], ["M26 88 C 60 78, 140 78, 174 88 L 175 112 C 140 122, 60 122, 25 112 Z", "#3b82f6"], ["M84 100 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0 Z", "#facc15"]], "o": "M24 100 a76 76 0 1 0 152 0 a76 76 0 1 0 -152 0 Z"}, {"id": "house", "bn": "ঘর", "e": "🏠", "k": ["bn_5f27814405"], "r": [["M50 96 L150 96 L150 182 L50 182 Z", "#fca5a5"], ["M32 102 L100 34 L168 102 Z", "#b91c1c"], ["M88 130 L112 130 L112 182 L88 182 Z", "#92400e"], ["M60 114 L80 114 L80 134 L60 134 Z", "#93c5fd"], ["M120 114 L140 114 L140 134 L120 134 Z", "#93c5fd"]], "o": "M32 102 L100 34 L168 102 L150 102 L150 182 L50 182 L50 102 Z"}, {"id": "mango", "bn": "আম", "e": "🥭", "k": ["bn_f302b51747"], "r": [["M60 60 C 100 20, 175 60, 160 120 C 148 172, 80 185, 52 150 C 30 120, 40 80, 60 60 Z", "#fbbf24"], ["M70 58 C 70 30, 100 20, 118 28 C 108 50, 90 58, 70 58 Z", "#22c55e"]], "o": "M60 60 C 100 20, 175 60, 160 120 C 148 172, 80 185, 52 150 C 30 120, 40 80, 60 60 Z"}, {"id": "pineapple", "bn": "আনারস", "e": "🍍", "k": ["bn_9d5d41e658"], "r": [["M52 125 a48 60 0 1 0 96 0 a48 60 0 1 0 -96 0 Z", "#facc15"], ["M100 68 L78 18 L94 40 L100 8 L106 40 L122 18 Z", "#16a34a"], ["M79 108 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z", "#d97706"], ["M111 108 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z", "#d97706"], ["M95 135 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z", "#d97706"], ["M79 160 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z", "#d97706"], ["M111 160 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z", "#d97706"]], "o": "M52 125 a48 60 0 1 0 96 0 a48 60 0 1 0 -96 0 Z"}, {"id": "carrot", "bn": "গাজর", "e": "🥕", "k": ["bn_b97be7995c"], "r": [["M70 70 C 85 60, 120 60, 130 72 L104 185 C 101 192, 97 192, 95 185 Z", "#f97316"], ["M100 66 C 80 40, 70 20, 80 15 C 95 25, 100 45, 102 62 C 105 40, 115 18, 128 18 C 132 35, 120 55, 106 66 Z", "#22c55e"]], "o": "M100 66 C 80 40, 70 20, 80 15 C 95 25, 100 45, 102 62 C 105 40, 115 18, 128 18 C 132 35, 120 55, 116 64 C 124 65, 128 68, 130 72 L104 185 C 101 192, 97 192, 95 185 L70 70 C 76 66, 86 64, 100 66 Z"}, {"id": "watermelon", "bn": "তরমুজ", "e": "🍉", "k": ["bn_51a862c047"], "r": [["M20 80 L180 80 A80 80 0 0 1 20 80 Z", "#16a34a"], ["M32 80 L168 80 A68 68 0 0 1 32 80 Z", "#ef4444"], ["M66 100 a4 7 0 1 0 8 0 a4 7 0 1 0 -8 0 Z", "#1e293b"], ["M96 118 a4 7 0 1 0 8 0 a4 7 0 1 0 -8 0 Z", "#1e293b"], ["M126 100 a4 7 0 1 0 8 0 a4 7 0 1 0 -8 0 Z", "#1e293b"]], "o": "M20 80 L180 80 A80 80 0 0 1 20 80 Z"}, {"id": "lemon", "bn": "লেবু", "e": "🍋", "k": ["bn_d7172c1465"], "r": [["M28 110 a72 52 0 1 0 144 0 a72 52 0 1 0 -144 0 Z", "#fde047"], ["M140 62 C 150 42, 175 40, 182 48 C 172 64, 155 68, 140 62 Z", "#22c55e"]], "o": "M28 110 a72 52 0 1 0 144 0 a72 52 0 1 0 -144 0 Z"}, {"id": "grapes", "bn": "আঙুর", "e": "🍇", "k": ["bn_22f2d43132", "en_d64a3f6da6"], "r": [["M53 80 a17 17 0 1 0 34 0 a17 17 0 1 0 -34 0 Z", "#8b5cf6"], ["M83 80 a17 17 0 1 0 34 0 a17 17 0 1 0 -34 0 Z", "#8b5cf6"], ["M113 80 a17 17 0 1 0 34 0 a17 17 0 1 0 -34 0 Z", "#8b5cf6"], ["M68 110 a17 17 0 1 0 34 0 a17 17 0 1 0 -34 0 Z", "#8b5cf6"], ["M98 110 a17 17 0 1 0 34 0 a17 17 0 1 0 -34 0 Z", "#8b5cf6"], ["M83 140 a17 17 0 1 0 34 0 a17 17 0 1 0 -34 0 Z", "#8b5cf6"], ["M97 64 L95 40 L104 40 L103 64 Z", "#7c4a1e"], ["M104 48 C 120 30, 145 32, 150 42 C 135 56, 118 58, 104 48 Z", "#22c55e"]], "o": "M53 80 C 53 58, 147 58, 147 80 C 147 96, 132 104, 132 112 C 132 128, 117 157, 100 157 C 83 157, 68 128, 68 112 C 68 104, 53 96, 53 80 Z"}, {"id": "orange", "bn": "কমলা", "e": "🍊", "k": ["bn_b66f03dbd0", "en_98d569ba6f"], "r": [["M30 110 a70 70 0 1 0 140 0 a70 70 0 1 0 -140 0 Z", "#fb923c"], ["M100 42 C 110 22, 135 20, 142 28 C 132 44, 115 48, 100 42 Z", "#22c55e"]], "o": "M30 110 a70 70 0 1 0 140 0 a70 70 0 1 0 -140 0 Z"}, {"id": "tomato", "bn": "টমেটো", "e": "🍅", "k": ["bn_2c0b9efab2"], "r": [["M28 115 a72 62 0 1 0 144 0 a72 62 0 1 0 -144 0 Z", "#ef4444"], ["M100.0 30.0 L105.9 49.9 L126.6 49.3 L109.5 61.1 L116.5 80.7 L100.0 68.0 L83.5 80.7 L90.5 61.1 L73.4 49.3 L94.1 49.9 Z", "#16a34a"]], "o": "M28 115 a72 62 0 1 0 144 0 a72 62 0 1 0 -144 0 Z"}, {"id": "corn", "bn": "ভুট্টা", "e": "🌽", "k": ["bn_5e9885317b"], "r": [["M70 95 a30 72 0 1 0 60 0 a30 72 0 1 0 -60 0 Z", "#facc15"], ["M70 100 C 50 150, 70 185, 100 188 C 85 170, 75 140, 74 100 Z", "#22c55e"], ["M130 100 C 150 150, 130 185, 100 188 C 115 170, 125 140, 126 100 Z", "#22c55e"]], "o": "M70 95 a30 72 0 1 0 60 0 a30 72 0 1 0 -60 0 Z"}, {"id": "egg", "bn": "ডিম", "e": "🥚", "k": ["bn_c26f47a02a", "en_c20d690104"], "r": [["M100 22 C 145 22, 165 100, 160 130 C 155 170, 125 185, 100 185 C 75 185, 45 170, 40 130 C 35 100, 55 22, 100 22 Z", "#fef3c7"], ["M72 100 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z", "#fcd34d"], ["M114 140 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z", "#fcd34d"]], "o": "M100 22 C 145 22, 165 100, 160 130 C 155 170, 125 185, 100 185 C 75 185, 45 170, 40 130 C 35 100, 55 22, 100 22 Z"}, {"id": "icecream", "bn": "আইসক্রিম", "e": "🍦", "k": ["bn_e791c93fce", "en_c6e37e7551"], "r": [["M55 102 C 40 60, 80 32, 100 36 C 125 28, 165 55, 145 102 Z", "#f9a8d4"], ["M60 100 L140 100 L100 190 Z", "#f59e0b"], ["M90 30 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z", "#ef4444"]], "o": "M55 102 C 40 60, 80 32, 100 36 C 125 28, 165 55, 145 102 L140 102 L100 190 L60 102 Z"}, {"id": "cat", "bn": "বিড়াল", "e": "🐱", "k": ["bn_d91d02abb5", "en_cda6966af3"], "r": [["M50 80 L55 30 L85 60 C 95 57, 105 57, 115 60 L145 30 L150 80 C 165 110, 150 170, 100 170 C 50 170, 35 110, 50 80 Z", "#fb923c"], ["M60 48 L62 72 L78 62 Z", "#fda4af"], ["M140 48 L138 72 L122 62 Z", "#fda4af"], ["M72 105 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z", "#1e293b"], ["M112 105 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z", "#1e293b"], ["M92 124 L108 124 L100 133 Z", "#f472b6"]], "o": "M50 80 L55 30 L85 60 C 95 57, 105 57, 115 60 L145 30 L150 80 C 165 110, 150 170, 100 170 C 50 170, 35 110, 50 80 Z"}, {"id": "dog", "bn": "কুকুর", "e": "🐶", "k": ["bn_7ec7deb12d", "en_39827bb3a8"], "r": [["M48 105 a52 58 0 1 0 104 0 a52 58 0 1 0 -104 0 Z", "#f5c38b"], ["M52 70 C 30 70, 22 130, 40 140 C 55 130, 58 100, 56 80 Z", "#92400e"], ["M148 70 C 170 70, 178 130, 160 140 C 145 130, 142 100, 144 80 Z", "#92400e"], ["M75 98 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 Z", "#1e293b"], ["M111 98 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 Z", "#1e293b"], ["M78 132 a22 16 0 1 0 44 0 a22 16 0 1 0 -44 0 Z", "#fde7c7"], ["M91 124 a9 6 0 1 0 18 0 a9 6 0 1 0 -18 0 Z", "#1e293b"]], "o": "M48 105 a52 58 0 1 0 104 0 a52 58 0 1 0 -104 0 Z"}, {"id": "rabbit", "bn": "খরগোশ", "e": "🐰", "k": ["bn_877dc10227", "en_73584c4d3d"], "r": [["M52 128 a48 48 0 1 0 96 0 a48 48 0 1 0 -96 0 Z", "#e7e5e4"], ["M65 55 a13 40 0 1 0 26 0 a13 40 0 1 0 -26 0 Z", "#e7e5e4"], ["M109 55 a13 40 0 1 0 26 0 a13 40 0 1 0 -26 0 Z", "#e7e5e4"], ["M72 55 a6 28 0 1 0 12 0 a6 28 0 1 0 -12 0 Z", "#fda4af"], ["M116 55 a6 28 0 1 0 12 0 a6 28 0 1 0 -12 0 Z", "#fda4af"], ["M78 120 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z", "#1e293b"], ["M110 120 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z", "#1e293b"], ["M94 138 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z", "#f472b6"]], "o": "M52 128 a48 48 0 1 0 96 0 a48 48 0 1 0 -96 0 Z"}, {"id": "mouse", "bn": "ইঁদুর", "e": "🐭", "k": ["bn_7a766bdd23"], "r": [["M55 120 a45 45 0 1 0 90 0 a45 45 0 1 0 -90 0 Z", "#a8a29e"], ["M31 72 a27 27 0 1 0 54 0 a27 27 0 1 0 -54 0 Z", "#a8a29e"], ["M115 72 a27 27 0 1 0 54 0 a27 27 0 1 0 -54 0 Z", "#a8a29e"], ["M43 72 a15 15 0 1 0 30 0 a15 15 0 1 0 -30 0 Z", "#fda4af"], ["M127 72 a15 15 0 1 0 30 0 a15 15 0 1 0 -30 0 Z", "#fda4af"], ["M78 112 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z", "#1e293b"], ["M110 112 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z", "#1e293b"], ["M93 136 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 Z", "#f472b6"]], "o": "M55 120 a45 45 0 1 0 90 0 a45 45 0 1 0 -90 0 Z"}, {"id": "snail", "bn": "শামুক", "e": "🐌", "k": ["bn_cd56315cb9"], "r": [["M30 160 C 30 130, 50 120, 60 140 L 165 150 C 175 152, 175 165, 165 165 L 40 165 C 34 165, 30 163, 30 160 Z", "#a3e635"], ["M60 100 a50 50 0 1 0 100 0 a50 50 0 1 0 -100 0 Z", "#f59e0b"], ["M82 100 a28 28 0 1 0 56 0 a28 28 0 1 0 -56 0 Z", "#fbbf24"], ["M100 100 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z", "#f59e0b"], ["M38 138 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 Z", "#1e293b"]], "o": "M30 160 C 30 130, 50 120, 62 136 C 58 85, 82 50, 110 50 C 140 50, 160 75, 160 100 C 160 125, 152 140, 142 148 L165 150 C 175 152, 175 165, 165 165 L40 165 C 34 165, 30 163, 30 160 Z"}, {"id": "bird", "bn": "পাখি", "e": "🐦", "k": ["bn_00db186869"], "r": [["M42 112 a58 42 0 1 0 116 0 a58 42 0 1 0 -116 0 Z", "#60a5fa"], ["M124 80 a24 24 0 1 0 48 0 a24 24 0 1 0 -48 0 Z", "#60a5fa"], ["M168 74 L192 82 L168 90 Z", "#f59e0b"], ["M70 104 C 90 82, 120 87, 125 110 C 105 127, 80 122, 70 104 Z", "#3b82f6"], ["M44 106 L14 88 L22 114 Z", "#3b82f6"], ["M149 75 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 Z", "#1e293b"]], "o": "M42 112 a58 42 0 1 0 116 0 a58 42 0 1 0 -116 0 Z"}, {"id": "owl", "bn": "পেঁচা", "e": "🦉", "k": ["bn_1c5e6aec63", "en_b09da21d51"], "r": [["M45 60 L60 30 L80 50 C 93 45, 107 45, 120 50 L140 30 L155 60 C 175 100, 165 175, 100 175 C 35 175, 25 100, 45 60 Z", "#a16207"], ["M65 132 a35 36 0 1 0 70 0 a35 36 0 1 0 -70 0 Z", "#fde68a"], ["M60 85 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0 Z", "#ffffff"], ["M104 85 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0 Z", "#ffffff"], ["M70 85 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z", "#1e293b"], ["M114 85 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z", "#1e293b"], ["M93 100 L107 100 L100 114 Z", "#f59e0b"]], "o": "M45 60 L60 30 L80 50 C 93 45, 107 45, 120 50 L140 30 L155 60 C 175 100, 165 175, 100 175 C 35 175, 25 100, 45 60 Z"}, {"id": "whale", "bn": "তিমি", "e": "🐳", "k": ["bn_874a989960", "en_d2895f1307"], "r": [["M25 110 C 25 60, 120 50, 160 92 C 175 106, 172 140, 140 150 L60 150 C 35 150, 25 135, 25 110 Z", "#60a5fa"], ["M150 100 C 165 80, 175 70, 192 62 C 188 80, 182 94, 168 104 Z", "#3b82f6"], ["M38 130 C 70 145, 120 148, 152 134 L140 150 L60 150 C 48 150, 41 142, 38 130 Z", "#bfdbfe"], ["M54 100 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z", "#1e293b"]], "o": "M25 110 C 25 60, 120 50, 152 84 C 165 75, 176 68, 192 62 C 188 80, 180 96, 168 104 C 172 125, 165 142, 140 150 L60 150 C 35 150, 25 135, 25 110 Z"}, {"id": "frog", "bn": "ব্যাঙ", "e": "🐸", "k": ["bn_5557510de8", "en_fd850b0ebd"], "r": [["M30 122 a70 50 0 1 0 140 0 a70 50 0 1 0 -140 0 Z", "#4ade80"], ["M43 76 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0 Z", "#4ade80"], ["M113 76 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0 Z", "#4ade80"], ["M53 76 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 Z", "#ffffff"], ["M123 76 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 Z", "#ffffff"], ["M59 76 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z", "#1e293b"], ["M129 76 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z", "#1e293b"], ["M70 132 C 85 148, 115 148, 130 132 C 115 140, 85 140, 70 132 Z", "#ef4444"]], "o": "M30 122 a70 50 0 1 0 140 0 a70 50 0 1 0 -140 0 Z"}, {"id": "bee", "bn": "মৌমাছি", "e": "🐝", "k": ["bn_136b316db2"], "r": [["M45 118 a55 40 0 1 0 110 0 a55 40 0 1 0 -110 0 Z", "#facc15"], ["M84 80 C 77 98, 77 138, 84 156 L 98 157 C 91 138, 91 98, 98 79 Z", "#1e293b"], ["M114 80 C 107 98, 107 138, 114 156 L 126 154 C 119 136, 119 100, 126 82 Z", "#1e293b"], ["M66 66 a18 26 0 1 0 36 0 a18 26 0 1 0 -36 0 Z", "#e0f2fe"], ["M102 66 a18 26 0 1 0 36 0 a18 26 0 1 0 -36 0 Z", "#e0f2fe"], ["M135 110 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z", "#1e293b"], ["M46 118 L28 112 L28 124 Z", "#1e293b"]], "o": "M45 118 a55 40 0 1 0 110 0 a55 40 0 1 0 -110 0 Z"}, {"id": "elephant", "bn": "হাতি", "e": "🐘", "k": ["bn_0e226e2e05", "en_c99825a048"], "r": [["M55 92 a45 45 0 1 0 90 0 a45 45 0 1 0 -90 0 Z", "#94a3b8"], ["M22 92 a28 40 0 1 0 56 0 a28 40 0 1 0 -56 0 Z", "#cbd5e1"], ["M122 92 a28 40 0 1 0 56 0 a28 40 0 1 0 -56 0 Z", "#cbd5e1"], ["M88 120 C 88 150, 90 168, 80 180 C 92 192, 112 175, 112 148 L112 122 Z", "#94a3b8"], ["M79 86 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z", "#1e293b"], ["M111 86 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z", "#1e293b"]], "o": "M55 92 a45 45 0 1 0 90 0 a45 45 0 1 0 -90 0 Z"}, {"id": "cloud", "bn": "মেঘ", "e": "☁️", "k": ["bn_195a3413e7"], "r": [["M50 140 C 20 140, 20 95, 50 95 C 48 60, 95 50, 105 75 C 120 50, 165 60, 158 95 C 185 95, 185 140, 158 140 Z", "#e0f2fe"], ["M65 152 L57 168 C 54 178, 76 178, 73 168 Z", "#60a5fa"], ["M100 152 L92 168 C 89 178, 111 178, 108 168 Z", "#60a5fa"], ["M135 152 L127 168 C 124 178, 146 178, 143 168 Z", "#60a5fa"]], "o": "M50 140 C 20 140, 20 95, 50 95 C 48 60, 95 50, 105 75 C 120 50, 165 60, 158 95 C 185 95, 185 140, 158 140 Z"}, {"id": "rainbow", "bn": "রংধনু", "e": "🌈", "k": ["bn_98e20adac0", "en_023f21b25c"], "r": [["M20 150 A80 80 0 0 1 180 150 L165 150 A65 65 0 0 0 35 150 Z", "#ef4444"], ["M35 150 A65 65 0 0 1 165 150 L150 150 A50 50 0 0 0 50 150 Z", "#f97316"], ["M50 150 A50 50 0 0 1 150 150 L135 150 A35 35 0 0 0 65 150 Z", "#facc15"], ["M65 150 A35 35 0 0 1 135 150 L122 150 A22 22 0 0 0 78 150 Z", "#3b82f6"], ["M6 156 a24 14 0 1 0 48 0 a24 14 0 1 0 -48 0 Z", "#ffffff"], ["M146 156 a24 14 0 1 0 48 0 a24 14 0 1 0 -48 0 Z", "#ffffff"]], "o": "M20 150 A80 80 0 0 1 180 150 Z"}, {"id": "umbrella", "bn": "ছাতা", "e": "☂️", "k": ["bn_1c14838136", "en_b69b198888"], "r": [["M20 100 C 20 40, 180 40, 180 100 C 165 90, 150 90, 140 100 C 125 90, 110 90, 100 100 C 90 90, 75 90, 60 100 C 50 90, 35 90, 20 100 Z", "#ec4899"], ["M96 100 L104 100 L104 160 C 104 180, 78 180, 78 162 L88 162 C 88 168, 96 168, 96 160 Z", "#7c4a1e"]], "o": "M20 100 C 20 40, 180 40, 180 100 C 165 90, 150 90, 140 100 C 125 90, 110 90, 100 100 C 90 90, 75 90, 60 100 C 50 90, 35 90, 20 100 Z"}, {"id": "mountain", "bn": "পাহাড়", "e": "⛰️", "k": ["bn_214c19d20f"], "r": [["M5 170 L80 40 L155 170 Z", "#78716c"], ["M95 170 L140 70 L195 170 Z", "#a8a29e"], ["M80 40 L98 72 L88 66 L80 78 L72 66 L62 72 Z", "#ffffff"], ["M142 40 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0 Z", "#fbbf24"]], "o": "M5 170 L80 40 L120 109 L140 70 L195 170 Z"}, {"id": "leaf", "bn": "পাতা", "e": "🍃", "k": ["bn_8a1288ac1d", "en_33d73c1177"], "r": [["M100 20 C 160 50, 175 130, 100 180 C 25 130, 40 50, 100 20 Z", "#22c55e"], ["M98 40 L102 40 L102 192 L98 192 Z", "#15803d"]], "o": "M100 20 C 160 50, 175 130, 100 180 C 25 130, 40 50, 100 20 Z"}, {"id": "rose", "bn": "গোলাপ", "e": "🌹", "k": ["bn_a1b635c9e5"], "r": [["M60 70 C 60 40, 80 30, 100 45 C 120 30, 140 40, 140 70 C 140 100, 120 115, 100 115 C 80 115, 60 100, 60 70 Z", "#e11d48"], ["M85 70 C 85 55, 115 55, 115 70 C 115 85, 85 85, 85 70 Z", "#f43f5e"], ["M97 115 L103 115 L103 190 L97 190 Z", "#16a34a"], ["M103 150 C 120 130, 145 135, 150 143 C 135 160, 118 160, 103 156 Z", "#22c55e"], ["M97 138 C 80 118, 55 123, 50 131 C 65 148, 82 148, 97 144 Z", "#22c55e"]], "o": "M60 70 C 60 40, 80 30, 100 45 C 120 30, 140 40, 140 70 C 140 100, 120 115, 100 115 C 80 115, 60 100, 60 70 Z"}, {"id": "boat", "bn": "নৌকা", "e": "⛵", "k": ["bn_94f7de4360"], "r": [["M20 120 L180 120 L150 160 L50 160 Z", "#b45309"], ["M104 30 L104 112 L160 112 Z", "#ffffff"], ["M96 45 L96 112 L50 112 Z", "#fde68a"], ["M98 26 L102 26 L102 120 L98 120 Z", "#7c4a1e"], ["M10 170 C 40 160, 60 180, 100 170 C 140 160, 160 180, 190 170 L190 190 L10 190 Z", "#60a5fa"]], "o": "M100 26 L104 30 L160 112 L104 112 L104 120 L180 120 L150 160 L50 160 L20 120 L96 120 L96 112 L50 112 L96 45 L98 26 Z"}, {"id": "car", "bn": "গাড়ি", "e": "🚗", "k": ["bn_cdb04e5e15", "en_f4a5c88e55"], "r": [["M20 140 L20 112 C 20 102, 30 97, 45 97 L65 65 C 70 58, 75 55, 85 55 L130 55 C 140 55, 145 60, 150 68 L165 97 C 178 99, 182 107, 182 117 L182 140 Z", "#ef4444"], ["M76 68 L98 68 L98 95 L60 95 Z", "#bfdbfe"], ["M108 68 L134 68 L148 95 L108 95 Z", "#bfdbfe"], ["M38 145 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0 Z", "#1e293b"], ["M130 145 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0 Z", "#1e293b"], ["M49 145 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 Z", "#d4d4d8"], ["M141 145 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 Z", "#d4d4d8"]], "o": "M20 140 L20 112 C 20 102, 30 97, 45 97 L65 65 C 70 58, 75 55, 85 55 L130 55 C 140 55, 145 60, 150 68 L165 97 C 178 99, 182 107, 182 117 L182 140 Z"}, {"id": "rocket", "bn": "রকেট", "e": "🚀", "k": ["bn_07e5374e8d"], "r": [["M100 15 C 135 45, 135 120, 125 150 L75 150 C 65 120, 65 45, 100 15 Z", "#e5e7eb"], ["M100 15 C 112 25, 120 35, 124 45 L76 45 C 80 35, 88 25, 100 15 Z", "#ef4444"], ["M84 80 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0 Z", "#60a5fa"], ["M75 112 L48 160 L77 150 Z", "#ef4444"], ["M125 112 L152 160 L123 150 Z", "#ef4444"], ["M82 150 L118 150 L100 190 Z", "#f97316"]], "o": "M100 15 C 135 45, 135 110, 127 120 L152 160 L123 150 L118 150 L100 190 L82 150 L77 150 L48 160 L73 120 C 65 110, 65 45, 100 15 Z"}, {"id": "airplane", "bn": "উড়োজাহাজ", "e": "✈️", "k": ["bn_0053554a37"], "r": [["M20 100 C 20 90, 40 85, 60 85 L170 88 C 185 90, 190 100, 185 105 C 180 110, 170 112, 160 112 L60 115 C 40 115, 20 110, 20 100 Z", "#e5e7eb"], ["M90 104 L62 160 L86 160 L126 104 Z", "#3b82f6"], ["M95 87 L76 45 L96 45 L121 87 Z", "#3b82f6"], ["M158 88 L176 55 L190 55 L182 96 Z", "#ef4444"], ["M45 98 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z", "#60a5fa"], ["M61 98 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z", "#60a5fa"], ["M135 98 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z", "#60a5fa"]], "o": "M20 100 C 20 90, 40 85, 60 85 L170 88 C 185 90, 190 100, 185 105 C 180 110, 170 112, 160 112 L60 115 C 40 115, 20 110, 20 100 Z"}, {"id": "train", "bn": "ইঞ্জিন", "e": "🚂", "k": ["bn_eda650f202"], "r": [["M30 80 L110 80 L110 60 L150 60 L150 150 L30 150 Z", "#ef4444"], ["M118 72 L142 72 L142 100 L118 100 Z", "#bfdbfe"], ["M45 80 L45 45 L70 45 L70 80 Z", "#1e293b"], ["M150 128 L174 150 L150 150 Z", "#facc15"], ["M40 155 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0 Z", "#1e293b"], ["M104 155 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0 Z", "#1e293b"], ["M42 28 a18 11 0 1 0 36 0 a18 11 0 1 0 -36 0 Z", "#d4d4d8"]], "o": "M30 150 L30 80 L45 80 L45 45 L70 45 L70 80 L110 80 L110 60 L150 60 L150 128 L174 150 Z"}, {"id": "kite", "bn": "ঘুড়ি", "e": "🪁", "k": ["bn_06076c155c", "en_c01fc5f53f"], "r": [["M100 20 L160 90 L100 160 L40 90 Z", "#f43f5e"], ["M100 20 L100 160 L40 90 Z", "#fb923c"], ["M92 168 L108 176 L92 184 Z", "#22c55e"]], "o": "M100 20 L160 90 L100 160 L40 90 Z"}, {"id": "key", "bn": "চাবি", "e": "🔑", "k": ["bn_5d4c0bcae3", "en_8e4ccbf551"], "r": [["M25 100 a35 35 0 1 0 70 0 a35 35 0 1 0 -70 0 Z", "#fbbf24"], ["M47 100 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0 Z", "#ffffff"], ["M92 92 L180 92 L180 108 L92 108 Z", "#fbbf24"], ["M150 108 L162 108 L162 128 L150 128 Z", "#fbbf24"], ["M168 108 L180 108 L180 122 L168 122 Z", "#fbbf24"]], "o": "M60 65 C 80 65, 92 80, 94 92 L180 92 L180 122 L168 122 L168 108 L162 108 L162 128 L150 128 L150 108 L94 108 C 92 122, 80 135, 60 135 C 40 135, 25 120, 25 100 C 25 80, 40 65, 60 65 Z"}, {"id": "book", "bn": "বই", "e": "📖", "k": ["bn_b9fcb69b54"], "r": [["M20 50 C 50 40, 80 45, 100 60 L100 165 C 80 150, 50 147, 20 155 Z", "#fde68a"], ["M180 50 C 150 40, 120 45, 100 60 L100 165 C 120 150, 150 147, 180 155 Z", "#bfdbfe"], ["M35 78 L82 74 L82 80 L35 84 Z", "#94a3b8"], ["M35 100 L82 96 L82 102 L35 106 Z", "#94a3b8"], ["M118 74 L165 78 L165 84 L118 80 Z", "#94a3b8"], ["M118 96 L165 100 L165 106 L118 102 Z", "#94a3b8"]], "o": "M20 50 C 50 40, 80 45, 100 60 C 120 45, 150 40, 180 50 L180 155 C 150 147, 120 150, 100 165 C 80 150, 50 147, 20 155 Z"}, {"id": "gift", "bn": "উপহার", "e": "🎁", "k": ["bn_2b552b706a"], "r": [["M35 92 L165 92 L165 180 L35 180 Z", "#ef4444"], ["M28 70 L172 70 L172 95 L28 95 Z", "#f87171"], ["M92 70 L108 70 L108 180 L92 180 Z", "#facc15"], ["M100 70 C 70 40, 52 58, 74 70 Z", "#facc15"], ["M100 70 C 130 40, 148 58, 126 70 Z", "#facc15"]], "o": "M28 70 L172 70 L172 95 L165 95 L165 180 L35 180 L35 95 L28 95 Z"}, {"id": "crown", "bn": "মুকুট", "e": "👑", "k": ["bn_fdbacdbadd"], "r": [["M30 150 L30 70 L65 110 L100 50 L135 110 L170 70 L170 150 Z", "#facc15"], ["M30 132 L170 132 L170 154 L30 154 Z", "#f59e0b"], ["M91 100 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 Z", "#ef4444"], ["M62 143 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z", "#3b82f6"], ["M126 143 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z", "#22c55e"]], "o": "M30 154 L30 70 L65 110 L100 50 L135 110 L170 70 L170 154 Z"}, {"id": "hat", "bn": "টুপি", "e": "🎩", "k": ["bn_535e1e0783", "en_e758f800a0"], "r": [["M15 150 a85 20 0 1 0 170 0 a85 20 0 1 0 -170 0 Z", "#1e3a8a"], ["M55 150 L60 70 C 60 55, 140 55, 140 70 L145 150 Z", "#3b82f6"], ["M58 118 L142 118 L143 134 L57 134 Z", "#ef4444"]], "o": "M15 150 C 15 140, 50 132, 56 132 L60 70 C 60 55, 140 55, 140 70 L144 132 C 150 132, 185 140, 185 150 C 185 162, 145 170, 100 170 C 55 170, 15 162, 15 150 Z"}, {"id": "clock", "bn": "ঘড়ি", "e": "⏰", "k": ["bn_95a679ad0a"], "r": [["M32 112 a68 68 0 1 0 136 0 a68 68 0 1 0 -136 0 Z", "#f97316"], ["M32 46 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0 Z", "#f97316"], ["M132 46 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0 Z", "#f97316"], ["M46 112 a54 54 0 1 0 108 0 a54 54 0 1 0 -108 0 Z", "#ffffff"], ["M97 112 L97 74 L103 74 L103 112 Z", "#1e293b"], ["M100 109 L130 127 L127 132 L97 115 Z", "#1e293b"]], "o": "M32 112 a68 68 0 1 0 136 0 a68 68 0 1 0 -136 0 Z"}, {"id": "drum", "bn": "ঢোল", "e": "🥁", "k": ["bn_59f0c595fd"], "r": [["M40 70 L160 70 L160 150 C 160 176, 40 176, 40 150 Z", "#ef4444"], ["M40 70 a60 18 0 1 0 120 0 a60 18 0 1 0 -120 0 Z", "#fef3c7"], ["M40 110 L70 90 L100 130 L130 90 L160 110 L160 122 L130 102 L100 142 L70 102 L40 122 Z", "#facc15"]], "o": "M40 70 C 40 46, 160 46, 160 70 L160 150 C 160 176, 40 176, 40 150 Z"}, {"id": "chair", "bn": "চেয়ার", "e": "🪑", "k": ["bn_9688135cfd"], "r": [["M55 25 L145 25 L145 100 L130 100 L130 40 L70 40 L70 100 L55 100 Z", "#b45309"], ["M45 100 L155 100 L155 118 L45 118 Z", "#d97706"], ["M50 118 L62 118 L62 185 L50 185 Z", "#92400e"], ["M138 118 L150 118 L150 185 L138 185 Z", "#92400e"]], "o": "M55 25 L145 25 L145 100 L155 100 L155 118 L150 118 L150 185 L138 185 L138 118 L62 118 L62 185 L50 185 L50 118 L45 118 L45 100 L55 100 Z"}, {"id": "envelope", "bn": "খাম", "e": "✉️", "k": ["bn_e60479456d"], "r": [["M25 55 L175 55 L175 155 L25 155 Z", "#fde68a"], ["M25 55 L100 115 L175 55 Z", "#fbbf24"], ["M89 112 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0 Z", "#ef4444"]], "o": "M25 55 L175 55 L175 155 L25 155 Z"}, {"id": "glasses", "bn": "চশমা", "e": "👓", "k": ["bn_c68da30ba1"], "r": [["M24 105 a34 34 0 1 0 68 0 a34 34 0 1 0 -68 0 Z", "#1e293b"], ["M108 105 a34 34 0 1 0 68 0 a34 34 0 1 0 -68 0 Z", "#1e293b"], ["M32 105 a26 26 0 1 0 52 0 a26 26 0 1 0 -52 0 Z", "#bfdbfe"], ["M116 105 a26 26 0 1 0 52 0 a26 26 0 1 0 -52 0 Z", "#bfdbfe"], ["M90 98 L110 98 L110 106 L90 106 Z", "#1e293b"]], "o": "M24 105 a34 34 0 1 0 68 0 a34 34 0 1 0 -68 0 Z M108 105 a34 34 0 1 0 68 0 a34 34 0 1 0 -68 0 Z"}, {"id": "eye", "bn": "চোখ", "e": "👁️", "k": ["bn_c47de9fdf1"], "r": [["M15 100 C 60 40, 140 40, 185 100 C 140 160, 60 160, 15 100 Z", "#ffffff"], ["M68 100 a32 32 0 1 0 64 0 a32 32 0 1 0 -64 0 Z", "#3b82f6"], ["M86 100 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0 Z", "#1e293b"], ["M105 90 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z", "#ffffff"]], "o": "M15 100 C 60 40, 140 40, 185 100 C 140 160, 60 160, 15 100 Z"}];
+const NS = "http://www.w3.org/2000/svg";
+const PAL = ["#ef4444","#b91c1c","#fb7185","#f472b6","#e11d48","#f97316","#fb923c","#fdba74","#facc15","#fde047","#fef3c7","#a3e635","#4ade80","#22c55e","#15803d","#2dd4bf","#38bdf8","#93c5fd","#3b82f6","#1e3a8a","#a78bfa","#7c3aed","#d6a06b","#92400e","#78716c","#cbd5e1","#1e293b","#ffffff"];
+let dmode = "trace", di = 0, dcolor = PAL[0], dWon = false, fills = {};
+try { fills = JSON.parse(localStorage.getItem("kidabc.fills") || "{}"); } catch (e) {}
+const saveFills = () => { try { localStorage.setItem("kidabc.fills", JSON.stringify(fills)); } catch (e) {} };
+const pathsOf = (it, fn) => it.r.map(([d, c], i) => fn(d, c, i)).join("");
+const colored = (it, cls = "") => `<svg viewBox="0 0 200 200" class="${cls}"><g style="transform-origin:100px 100px" class="${cls === "reveal" ? "alive" : ""}">${pathsOf(it, (d, c) => `<path d="${d}" fill="${c}" stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round"/>`)}</g></svg>`;
+function openDraw() {
+  show("draw");
+  document.querySelectorAll("#dmodes button").forEach(b => b.classList.toggle("on", b.dataset.d === dmode));
+  $("pics").innerHTML = DR.map((it, i) => `<button class="${i === di ? "on" : ""}" data-i="${i}" aria-label="${esc(it.bn)}">${it.e}</button>`).join("");
+  $("pics").querySelectorAll("button").forEach(b => b.onclick = () => { di = +b.dataset.i; blip(); openDraw(); });
+  const on = $("pics").querySelector(".on"); if (on) on.scrollIntoView({inline: "center", block: "nearest"});
+  $("pal").classList.toggle("hide", dmode !== "color");
+  $("dclear").classList.toggle("hide", dmode === "dots" ? false : false);
+  $("dname").textContent = ""; dWon = false; $("ddone").classList.toggle("hide", dmode === "dots");
+  ({trace: setupTrace, color: setupColor, dots: setupDots})[dmode]();
+}
+document.querySelectorAll("#dmodes button").forEach(b => b.onclick = () => { dmode = b.dataset.d; blip(); openDraw(); });
+$("dsay").onclick = () => { $("dname").textContent = DR[di].bn; say(DR[di].k, .35); };
+$("dnext").onclick = () => { di = (di + 1) % DR.length; blip(); openDraw(); };
+$("dclear").onclick = () => { blip(); if (dmode === "color") { delete fills[DR[di].id]; saveFills(); } openDraw(); };
+$("ddone").onclick = () => {
+  if (dWon) return;
+  if (dmode === "trace") { const s = traceState(); if (s.done) win(); else { hintBad(); if (s.tidy === false) { tctx.clearRect(0, 0, tctx.canvas.width, tctx.canvas.height); tsamples.forEach((x, i) => { x.hit = false; const c = document.getElementById("ts" + i); if (c) c.setAttribute("opacity", "0"); }); } else showMissing(); } }
+  else if (dmode === "color") { if (Object.keys(fills[DR[di].id] || {}).length) win(); else hintBad(); }
+  else hintBad();
+};
+function hintBad() { boing(); const p = $("dpad"); p.classList.remove("pop"); void p.offsetWidth; p.style.animation = "shake .45s"; setTimeout(() => p.style.animation = "", 500); }
+async function win() {
+  if (dWon) return; dWon = true;
+  const it = DR[di];
+  addStar(); claps(); chime(); confetti(); cheer(it.e);
+  if (dmode !== "color") {
+    const c = $("dpad").querySelector("canvas"); if (c) c.classList.add("fade");
+    const tp = $("dpad").querySelector("#tprog"); if (tp) tp.remove(); $("dpad").querySelectorAll("svg path[stroke-dasharray]").forEach(p => p.remove());
+    $("dpad").insertAdjacentHTML("beforeend", colored(it, "reveal"));
+  } else {
+    const g = $("dpad").querySelector("g"); if (g) { g.classList.remove("alive"); void g.offsetWidth; g.classList.add("alive"); }
+  }
+  $("dname").textContent = it.bn;
+  await new Promise(r => setTimeout(r, 700));
+  say(it.k, .35);
+}
+
+/* trace: dotted outline; done only when EVERY part is fully traced and ink stays on the lines */
+let tctx = null, tdraw = false, tlast = null, thue = 0, tsamples = [], tmask = null, tprog = null;
+function setupTrace() {
+  const it = DR[di], pad = $("dpad");
+  pad.innerHTML = `<svg viewBox="0 0 200 200">${pathsOf(it, d => `<path d="${d}" fill="none" stroke="#c9bde0" stroke-width="4" stroke-dasharray="7 7" stroke-linecap="round"/>`)}<g id="tprog"></g></svg><canvas></canvas>`;
+  const cv = pad.querySelector("canvas"), r = pad.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); tctx = cv.getContext("2d"); tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const sv = pad.querySelector("svg"); tprog = sv.querySelector("#tprog"); tsamples = [];
+  sv.querySelectorAll("path").forEach((p, pi) => { const L = p.getTotalLength(), step = Math.min(5, L / 6); for (let s = 0; s < L; s += step) { const q = p.getPointAtLength(s); tsamples.push({x: q.x, y: q.y, p: pi, hit: false}); } });
+  tprog.innerHTML = tsamples.map((s, i) => `<circle id="ts${i}" cx="${s.x}" cy="${s.y}" r="2.6" fill="#22c55e" opacity="0"/>`).join("");
+  // allowed zone: a band around every outline; ink far outside it counts as scribbling
+  const m = document.createElement("canvas"); m.width = cv.width; m.height = cv.height; const mx = m.getContext("2d");
+  mx.scale(cv.width / 200, cv.height / 200); mx.lineWidth = 26; mx.lineCap = mx.lineJoin = "round"; mx.strokeStyle = "#000";
+  it.r.forEach(([d]) => mx.stroke(new Path2D(d))); tmask = mx.getImageData(0, 0, m.width, m.height).data;
+  const pt = e => { const b = cv.getBoundingClientRect(); return {x: e.clientX - b.left, y: e.clientY - b.top}; };
+  let tcol = "#f97316";
+  const partColor = p => {
+    const b = cv.getBoundingClientRect(), x = p.x / b.width * 200, y = p.y / b.height * 200;
+    let best = null, bd = 1e9; tsamples.forEach(s => { const d = (s.x - x) ** 2 + (s.y - y) ** 2; if (d < bd) { bd = d; best = s; } });
+    return inkColor(best ? it.r[best.p][1] : "#f97316");
+  };
+  cv.onpointerdown = e => { if (dWon) return; tdraw = true; tlast = pt(e); tcol = partColor(tlast); cv.setPointerCapture(e.pointerId); };
+  cv.onpointermove = e => {
+    if (!tdraw) return; const p = pt(e);
+    tctx.strokeStyle = tcol; tctx.lineWidth = Math.max(10, cv.clientWidth / 32); tctx.lineCap = tctx.lineJoin = "round";
+    tctx.beginPath(); tctx.moveTo(tlast.x, tlast.y); tctx.lineTo(p.x, p.y); tctx.stroke(); tlast = p;
+  };
+  cv.onpointerup = cv.onpointercancel = () => { if (!tdraw) return; tdraw = false; const s = traceState(); if (s.done) win(); };
+}
+function inkColor(hex) {
+  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255, L = (.299 * r + .587 * g + .114 * b) / 255;
+  if (L < .78) return hex;
+  const k = L > .93 ? .45 : .7, h = v => Math.round(v * k).toString(16).padStart(2, "0");
+  return "#" + h(r) + h(g) + h(b);
+}
+function traceState() {
+  if (!tctx || !tsamples.length) return {done: false};
+  const cv = tctx.canvas, W = cv.width, H = cv.height, img = tctx.getImageData(0, 0, W, H).data, rad = Math.max(3, Math.round(W / 40));
+  const inked = (X, Y) => X >= 0 && Y >= 0 && X < W && Y < H && img[(Y * W + X) * 4 + 3] > 0;
+  tsamples.forEach((s, i) => {
+    if (s.hit) return;
+    const cx = Math.round(s.x / 200 * W), cy = Math.round(s.y / 200 * H);
+    if (inked(cx, cy) || inked(cx + rad, cy) || inked(cx - rad, cy) || inked(cx, cy + rad) || inked(cx, cy - rad)) s.hit = true;
+  });
+  const per = {}; tsamples.forEach(s => { per[s.p] = per[s.p] || [0, 0]; per[s.p][1]++; if (s.hit) per[s.p][0]++; });
+  const parts = Object.values(per), total = tsamples.filter(s => s.hit).length / tsamples.length;
+  const allParts = parts.every(([h, n]) => h / n >= (n < 8 ? .5 : .75));
+  let ink = 0, out = 0;
+  for (let i = 3; i < img.length; i += 16) if (img[i] > 0) { ink++; if (!tmask[i]) out++; }
+  const tidy = ink === 0 || out / ink < .3;
+  return {done: allParts && total >= .9 && tidy, tidy};
+}
+function showMissing() {
+  tsamples.forEach((s, i) => { if (!s.hit) { const c = document.getElementById("ts" + i); if (c) { c.setAttribute("fill", "#f97316"); c.setAttribute("r", "3.4"); c.setAttribute("opacity", "1"); } } });
+  setTimeout(() => tsamples.forEach((s, i) => { const c = document.getElementById("ts" + i); if (c) c.setAttribute("opacity", "0"); }), 1800);
+}
+
+/* colour: tap a part to fill it */
+function setupColor() {
+  const it = DR[di], f = fills[it.id] || {};
+  $("dpad").innerHTML = `<svg viewBox="0 0 200 200"><g style="transform-origin:100px 100px">${pathsOf(it, (d, c, i) => `<path data-i="${i}" d="${d}" fill="${f[i] || "#fff"}" stroke="#2b2140" stroke-width="3.5" stroke-linejoin="round" style="cursor:pointer"/>`)}</g></svg>`;
+  $("pal").innerHTML = PAL.map(c => `<button style="background:${c}" data-c="${c}" class="${c === dcolor ? "on" : ""}" aria-label="রং"></button>`).join("");
+  $("pal").querySelectorAll("button").forEach(b => b.onclick = () => { dcolor = b.dataset.c; blip(); $("pal").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); });
+  $("dpad").querySelectorAll("path").forEach(p => p.onclick = () => {
+    p.setAttribute("fill", dcolor); tone(500 + Math.random() * 400, 900, 0, .12, "sine", .12);
+    const m = fills[it.id] = fills[it.id] || {}; m[p.dataset.i] = dcolor; saveFills();
+    if (!dWon && Object.keys(m).length === it.r.length && Object.values(m).every(c => c !== "#ffffff")) win();
+  });
+}
+
+/* dots: join numbered dots in order */
+const bnD = n => bnNum(n);
+function setupDots() {
+  const it = DR[di], pad = $("dpad");
+  const tmp = document.createElementNS(NS, "svg"); tmp.setAttribute("style", "position:absolute;width:0;height:0"); document.body.appendChild(tmp);
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", it.o); tmp.appendChild(p);
+  const L = p.getTotalLength(), N = it.id === "star" ? 10 : it.id === "sun" ? 16 : 12;
+  const pts = Array.from({length: N}, (_, i) => { const q = p.getPointAtLength(L * i / N); return [q.x, q.y]; });
+  tmp.remove();
+  const cx = pts.reduce((s, q) => s + q[0], 0) / N, cy = pts.reduce((s, q) => s + q[1], 0) / N;
+  const lab = pts.map(([x, y], i) => { const dx = x - cx, dy = y - cy, l = Math.hypot(dx, dy) || 1; return [x + dx / l * 13, y + dy / l * 13 + 4]; });
+  pad.innerHTML = `<svg viewBox="0 0 200 200"><polyline id="dline" fill="none" stroke="#f97316" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" points=""/>${pts.map(([x, y], i) => `<circle data-i="${i}" cx="${x}" cy="${y}" r="7" fill="${i === 0 ? "#f97316" : "#2b2140"}" class="${i === 0 ? "dot-next" : ""}"/><text x="${lab[i][0]}" y="${lab[i][1]}" font-size="12" font-weight="800" text-anchor="middle" fill="#2b2140" font-family="Baloo Da 2, sans-serif">${bnD(i + 1)}</text>`).join("")}</svg>`;
+  const sv = pad.querySelector("svg"), line = sv.querySelector("#dline"); let next = 0, done = [];
+  const toV = e => { const b = sv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * 200, (e.clientY - b.top) / b.height * 200]; };
+  const tryHit = e => {
+    if (dWon) return; const [x, y] = toV(e), target = next === N ? 0 : next, [tx, ty] = pts[target];
+    if (Math.hypot(x - tx, y - ty) > 15) return;
+    done.push(pts[target]); line.setAttribute("points", done.map(q => q.join(",")).join(" "));
+    tone(400 + next * 45, 500 + next * 45, 0, .12, "triangle", .15);
+    sv.querySelectorAll("circle").forEach(c => { c.classList.remove("dot-next"); if (+c.dataset.i <= next) c.setAttribute("fill", "#22c55e"); });
+    if (next === N) { win(); return; }
+    next++;
+    const nc = sv.querySelector(`circle[data-i="${next === N ? 0 : next}"]`); nc.classList.add("dot-next"); nc.setAttribute("fill", "#f97316");
+  };
+  let down = false;
+  sv.onpointerdown = e => { down = true; sv.setPointerCapture(e.pointerId); tryHit(e); };
+  sv.onpointermove = e => { if (down) tryHit(e); };
+  sv.onpointerup = sv.onpointercancel = () => down = false;
+}
+$("drawbtn").onclick = () => { blip(); openDraw(); };
+
+}
+</script>
+</body>
+</html>
