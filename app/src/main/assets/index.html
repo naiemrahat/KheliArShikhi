@@ -34,11 +34,19 @@ button:focus-visible{outline:4px solid var(--en);outline-offset:3px}
   main:has(#s-trace:not(.hide)),main:has(#s-draw:not(.hide)){max-width:none;padding:4px 14px 8px}
   #s-trace:not(.hide),#s-draw:not(.hide){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;align-items:start;align-content:start}
   #s-trace>*,#s-draw>*{grid-column:2}
-  #s-trace .pad,#s-draw .dpad{grid-column:1;grid-row:1/span 8;width:calc(100svh - 70px);min-width:0;margin:0}
+  #s-trace .pad,#s-draw .dpad{grid-column:1;grid-row:1/span 8;width:calc(100svh - 80px);min-width:0;margin:0}
   #s-trace .tools,#s-draw .tools{justify-content:flex-start;flex-wrap:wrap;margin-top:8px}
   #s-draw .pal{grid-template-rows:repeat(3,38px)}
   #s-draw .dname{text-align:left}
+  /* buttons go to the top of the right side, small, so nothing needs scrolling */
+  #s-draw .dmodes{order:-3}#s-draw .tools,#s-trace .tools{order:-2}#s-draw .pics{order:-1}
+  #s-draw .tools,#s-trace .tools{margin:0 0 8px;gap:8px}
+  #s-draw .tools button,#s-trace .tools button{height:46px;min-width:0;padding:0 12px;font-size:18px;border-radius:16px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+  #s-draw .dmodes{margin-bottom:8px}#s-draw .dmodes button i{display:inline;font-size:20px;margin-right:4px}#s-draw .dmodes button{padding:6px 4px}
+  #s-draw .dname{min-height:0;margin:2px 0 0;font-size:22px}
+  #s-trace .tabs{margin:2px 0 8px}
 }
+@media (orientation:landscape) and (max-height:400px){#s-draw .pal{grid-template-rows:repeat(2,36px)}#s-draw .pal button{width:34px;height:34px}#s-draw .pics button{width:50px;height:50px;font-size:30px}}
 </style>
 </head>
 <body>
@@ -471,6 +479,7 @@ function show(s) {
   document.documentElement.style.setProperty("--c", LCOL[lang]);
   const t = {home: "খেলি আর শিখি", modes: titles[lang], learn: titles[lang] + " · শিখি", letter: titles[lang] + " · শিখি", quiz: "🎯 পরীক্ষা খেলা", trace: "✏️ লিখি", draw: "🎨 আঁকি"};
   $("ttl").textContent = t[s]; $("back").style.visibility = s === "home" ? "hidden" : "visible";
+  $("credit").classList.toggle("hide", s !== "home");
   const land = s === "trace" || s === "draw";
   try { if (window.Android && window.Android.setLandscape) window.Android.setLandscape(land); } catch (e) {}
   window.scrollTo(0, 0);
